@@ -1,0 +1,112 @@
+@keyframes ambientGlow {
+    0% {
+        background-position: 0% 50%;
+    }
+    100%{
+        background-position: 100% 50%;
+    }
+} 
+body{
+    margin: 0;
+
+    background: linear-gradient(
+    135deg,
+    #16000f,
+    #2a0019,
+    #3d0a2d,
+    #2a0019,
+    #16000f
+    );
+    background-size: 400% 400%;
+    animation: ambientGlow 15s ease infinite;
+    
+    color: #f5f5f5;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    height: 100vh;
+
+    }
+    h1{
+        font-size: 3rem;
+        color: #b71c5a;
+        margin-bottom: 10px;
+
+    }
+    p{
+        font-size: 1.2rem;
+        opacity: 0.8;
+    }
+    button {
+        margin-top: 40px;
+        padding: 15px 35px;
+
+        background: transparent;
+        border: 2px solid #b71c5a;
+        color: #f5f5f5;
+        font-size: 1rem;
+        font-family: inherit;
+        cursor: pointer;
+        border-radius: 30px;
+        transition: all 0.4s ease;
+    }
+    #landing{
+        position: fixed;
+        inset: 0;
+        
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        text-align: center;
+
+        z-index: 10;
+
+        transition: opacity 1s ease, transform 1s ease;
+    }
+
+    button:hover {
+        background: #b71c5a;
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 0 25px rgba(183, 28, 90, 0.8)
+    }
+    .fade-out {
+        opacity: 0;
+        transform: scale(1.25);
+        filter: blur(8px);
+    }
+    .portal-awaken{
+        box-shadow: 0 0 45px rgba(183, 28, 90, 0.9);
+    }
+    .portal-active{
+        animation-duration: 5s;
+    }
+   
+    .show-sanctum{
+       display: flex;
+       flex-direction: column;
+       justify-content: center;
+         align-items: center;
+         min-height: 100vh;
+         opacity: 1;
+    
+    }
+    #sanctum {
+        min-height: 100vh;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        color: #f5f5f5;
+        
+        opacity: 0;
+        transition: opacity 1s ease;
+        pointer-events: none;
+    }
