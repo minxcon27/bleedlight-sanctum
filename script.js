@@ -16,8 +16,14 @@ enterButton.addEventListener("click", function () {
     setTimeout(function () {
 
     landing.classList.add("fade-out");
-    sanctum.classList.add("show-sanctum");
 
     }, 1500);
+
+    setTimeout(function () {
+
+    landing.style.display = "none";
+    sanctum.classList.add("show-sanctum");
+
+    }, 2500);
 
 });
