@@ -165,6 +165,12 @@ body{
         object-fit: contain;
         display: block;
     }
+    .collection-image img{
+        transition: transform 0.6s ease;
+    }
+    .collection-card:hover .collection-image img{
+        transform: scale(1.06);
+    }
     .collection-image span{
         font-size: 0.85rem;
         letter-spacing: 2px;
@@ -199,3 +205,101 @@ body{
         line-height: 1.6;
         opacity: 0.7;
     }
+    .collection-card:nth-child(1) .collection-image {
+        background: radial-gradient(
+            circle at center,
+            rgba(183, 28, 90, 0.35),
+            rgba(61, 10, 45, 0.5) 70%
+            );
+    }
+    .collection-card:nth-child(2) .collection-image {
+    background: radial-gradient(
+        circle at center,
+        rgba(120, 90, 180, 0.35),
+        rgba(61, 10, 45, 0.5) 70%
+    );
+}
+
+.collection-card:nth-child(3) .collection-image {
+    background: radial-gradient(
+        circle at center,
+        rgba(200, 90, 45, 0.35),
+        rgba(61, 10, 45, 0.5) 70%
+    );
+}
+.collection-card:nth-child(1):hover .collection-image {
+    box-shadow: 0 0 25px rgba(183, 28, 90, 0.35);
+}
+
+.collection-card:nth-child(2):hover .collection-image {
+    box-shadow: 0 0 25px rgba(120, 90, 180, 0.35);
+}
+
+.collection-card:nth-child(3):hover .collection-image {
+    box-shadow: 0 0 25px rgba(200, 90, 45, 0.35);
+}
+.collection-image {
+    border: 1px solid rgba(245, 245, 245, 0.12);
+    box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(183, 28, 90, 0.12);
+    
+}
+.collection-image::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left:-100%;
+    width: 50%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.12),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.8s ease;
+}
+.collection-card:hover .collection-image::after {
+    left: 150%;
+}
+.collection-card h4,
+.collection-card p {
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.collection-card:hover h4 {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
+@media (max-width: 768px){
+    .collection-grid {
+        grid-template-columns: 1fr;
+        width: 90%;
+        gap: 25px;
+
+    }
+    #sanctum section {
+        width: 90%;
+        margin: 35px auto;
+        padding: 25px;
+    }
+    h1 {
+        font-size: 2.2rem;
+    }
+    p {
+        font-size: 1rem;
+    }
+    #sanctum h3 {
+        font-size: 1.6rem;
+    }
+    .collection-image {
+        height: 280px;
+    }
+    button {
+        padding: 16px 32px;
+        font-size: 1rem;
+        min-height: 48px;
+    }
+}
