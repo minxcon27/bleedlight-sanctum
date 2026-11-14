@@ -1,0 +1,206 @@
+{
+  "catalog": [
+    {
+      "id": "cherry-heart",
+      "name": "Cherry Heart",
+      "image": "assets/images/cherry-heart-hero.jpg",
+      "description": "A vivid expression of passion, desire, and devotion.",
+      "price": 180,
+      "materials": [
+        {
+          "name": "Gold vermeil",
+          "available": true,
+          "stock": 8
+        },
+        {
+          "name": "Sterling silver",
+          "available": true,
+          "stock": 4
+        },
+        {
+          "name": "On hold",
+          "available": false,
+          "stock": 0
+        }
+      ],
+      "isProtected": true,
+      "conceptNote": "Protected concept"
+    },
+    {
+      "id": "sacred-geoprism",
+      "name": "Sacred Geoprism",
+      "image": "assets/images/sacred-geoprism hero.jpg",
+      "description": "Geometry transformed into wearable ritual.",
+      "price": 210,
+      "materials": [
+        {
+          "name": "Gold vermeil",
+          "available": true,
+          "stock": 5
+        },
+        {
+          "name": "Antique bronze",
+          "available": true,
+          "stock": 3
+        },
+        {
+          "name": "Blackened steel",
+          "available": false,
+          "stock": 0
+        }
+      ],
+      "isProtected": true,
+      "conceptNote": "Protected concept"
+    },
+    {
+      "id": "ember-coil",
+      "name": "Ember Coil",
+      "image": "assets/images/ember-coil hero.jpg",
+      "description": "A little fire wrapped around the body.",
+      "price": 195,
+      "materials": [
+        {
+          "name": "Rose gold",
+          "available": true,
+          "stock": 6
+        },
+        {
+          "name": "Gunmetal",
+          "available": true,
+          "stock": 2
+        },
+        {
+          "name": "Custom finish",
+          "available": false,
+          "stock": 0
+        }
+      ],
+      "isProtected": false,
+      "conceptNote": "Protected concept"
+    }
+  ],
+  "collections": [
+    {
+      "id": "sanctum-foundations",
+      "name": "Sanctum Foundations",
+      "description": "Core ritual pieces designed for everyday devotion.",
+      "items": [
+        {
+          "id": "cherry-heart",
+          "name": "Cherry Heart",
+          "image": "assets/images/cherry-heart-hero.jpg",
+          "description": "A vivid expression of passion, desire, and devotion.",
+          "price": 180,
+          "materials": [
+            {
+              "name": "Gold vermeil",
+              "available": true,
+              "stock": 8
+            },
+            {
+              "name": "Sterling silver",
+              "available": true,
+              "stock": 4
+            },
+            {
+              "name": "On hold",
+              "available": false,
+              "stock": 0
+            }
+          ],
+          "isProtected": true,
+          "conceptNote": "Protected concept"
+        },
+        {
+          "id": "sacred-geoprism",
+          "name": "Sacred Geoprism",
+          "image": "assets/images/sacred-geoprism hero.jpg",
+          "description": "Geometry transformed into wearable ritual.",
+          "price": 210,
+          "materials": [
+            {
+              "name": "Gold vermeil",
+              "available": true,
+              "stock": 5
+            },
+            {
+              "name": "Antique bronze",
+              "available": true,
+              "stock": 3
+            },
+            {
+              "name": "Blackened steel",
+              "available": false,
+              "stock": 0
+            }
+          ],
+          "isProtected": true,
+          "conceptNote": "Protected concept"
+        },
+        {
+          "id": "ember-coil",
+          "name": "Ember Coil",
+          "image": "assets/images/ember-coil hero.jpg",
+          "description": "A little fire wrapped around the body.",
+          "price": 195,
+          "materials": [
+            {
+              "name": "Rose gold",
+              "available": true,
+              "stock": 6
+            },
+            {
+              "name": "Gunmetal",
+              "available": true,
+              "stock": 2
+            },
+            {
+              "name": "Custom finish",
+              "available": false,
+              "stock": 0
+            }
+          ],
+          "isProtected": false,
+          "conceptNote": "Protected concept"
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "backgroundStart": "#1d0805",
+    "backgroundMid": "#4a180f",
+    "backgroundEnd": "#7a3f17",
+    "accent": "#d9a63a",
+    "accentStrong": "#f4d78a",
+    "glow": "#ffc966",
+    "surface": "rgba(40, 17, 8, 0.63)",
+    "text": "#f9f2e8",
+    "sparkle": "rgba(255, 221, 155, 0.95)",
+    "motionSpeed": 18,
+    "showSparkles": true,
+    "brandName": "Bleedlight Sanctum"
+  },
+  "ownerPassword": "BleedlightSanctum1027",
+  "orders": [
+    {
+      "id": "healthcheck-1",
+      "customerName": "Customer",
+      "email": "",
+      "address": "",
+      "paymentMethod": "Credit card",
+      "purchaseMethod": "credit-card",
+      "cashAppTag": "",
+      "items": [
+        {
+          "name": "Test item",
+          "quantity": 1,
+          "material": "Classic",
+          "price": 1
+        }
+      ],
+      "total": 0,
+      "status": "new",
+      "createdAt": "2026-11-13T23:48:23.705Z"
+    }
+  ]
+}

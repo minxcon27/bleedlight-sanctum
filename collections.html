@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- metadata: information about the wepage -->
+    <meta charset="UTF-8">
+
+    <!-- makes the layout adapt to phones, tablets, and computers -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Text shown in the browser tab -->
+    <title>Collections | Bleedlight Sanctum</title>
+
+    <!-- Connects this page to the shared stylesheet-->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="collections">
+    <nav id="sanctum-nav" aria-label="Main navigation">
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-brand">
+            <a href="index.html" class="nav-logo">Bleedlight Sanctum</a>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html#landing">Home</a>
+            <a href="collections.html">Collections</a>
+            <a href="shop.html">Shop</a>
+            <a href="care.html">Care Guide</a>
+            <a href="about.html">The Maker</a>
+            <a href="contact.html">Enter the Circle</a>
+            <a href="checkout.html">Checkout</a>
+        </div>
+
+        <div class="nav-meta">
+            <span>Jewelry</span>
+            <span>for the sacred</span>
+        </div>
+    </nav>
+
+    <!-- Main content of the Collections page-->
+     <main id="sanctum" class="show-sanctum">
+
+        <!-- Page introduction -->
+         <header class="page-header">
+            <h1>Our Collections</h1>
+
+            <p>
+                Discover pieces forged for those who wear stories.
+            </p>
+         </header>
+
+         <section id="collections">
+            <div class="collection-grid" id="collection-grid" data-catalog="collections"></div>
+            <div class="collection-detail" id="collection-detail" aria-live="polite"></div>
+        </section>
+     </main>
+
+     <!-- Connects the page to the shared JavaScript file-->
+        <script src="site-data.js"></script>
+        <script src="script.js"></script>
+</body>
+</html>

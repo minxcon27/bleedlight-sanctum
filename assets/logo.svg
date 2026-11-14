@@ -1,0 +1,19 @@
+<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bleedlight Sanctum logo">
+  <defs>
+    <linearGradient id="bs-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7d88d"/>
+      <stop offset="50%" stop-color="#d8a63a"/>
+      <stop offset="100%" stop-color="#9c5d17"/>
+    </linearGradient>
+    <linearGradient id="bs-crimson" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffb7c9"/>
+      <stop offset="100%" stop-color="#8b1239"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="66" fill="rgba(17,0,12,0.8)" stroke="url(#bs-gold)" stroke-width="3"/>
+  <circle cx="80" cy="80" r="52" fill="none" stroke="url(#bs-crimson)" stroke-width="2" opacity="0.8"/>
+  <path d="M80 30c-16 20-24 36-24 51 0 18 10 30 24 30s24-12 24-30c0-15-8-31-24-51Zm0 30c9 0 15 7 15 16 0 10-6 18-15 18s-15-8-15-18c0-9 6-16 15-16Z" fill="url(#bs-gold)"/>
+  <path d="M57 96c7 10 16 16 23 20 7-4 16-10 23-20" fill="none" stroke="#f9efd0" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M92 56c8 6 14 12 18 20" fill="none" stroke="#f9efd0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M68 56c-8 6-14 12-18 20" fill="none" stroke="#f9efd0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+</svg>

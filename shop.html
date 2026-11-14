@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop | Bleedlight Sanctum</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="shop">
+    <nav id="sanctum-nav" aria-label="Main navigation">
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-brand">
+            <a href="index.html" class="nav-logo">Bleedlight Sanctum</a>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html#landing">Home</a>
+            <a href="collections.html">Collections</a>
+            <a href="shop.html">Shop</a>
+            <a href="care.html">Care Guide</a>
+            <a href="checkout.html">Checkout</a>
+        </div>
+
+        <div class="nav-meta">
+            <span>Jewelry</span>
+            <span>for the sacred</span>
+        </div>
+    </nav>
+
+    <main id="sanctum" class="show-sanctum">
+        <section class="shop-layout">
+            <div class="shop-panel">
+                <h1>Shop the Sanctum</h1>
+                <p class="section-intro">Choose your next ritual object.</p>
+                <div class="shop-grid" id="shop-grid" data-catalog="shop"></div>
+            </div>
+
+            <aside class="cart-panel">
+                <h3>Cart</h3>
+                <ul id="cart-summary"></ul>
+                <div class="cart-total-row">
+                    <span>Total</span>
+                    <strong id="cart-total">$0.00</strong>
+                </div>
+                <a href="checkout.html" class="checkout-link">Continue to checkout</a>
+            </aside>
+        </section>
+    </main>
+
+    <script src="site-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

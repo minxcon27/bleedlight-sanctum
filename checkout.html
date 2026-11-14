@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Bleedlight Sanctum</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="checkout">
+    <nav id="sanctum-nav" aria-label="Main navigation">
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-brand">
+            <a href="index.html" class="nav-logo">Bleedlight Sanctum</a>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html#landing">Home</a>
+            <a href="collections.html">Collections</a>
+            <a href="shop.html">Shop</a>
+            <a href="care.html">Care Guide</a>
+            <a href="checkout.html">Checkout</a>
+        </div>
+
+        <div class="nav-meta">
+            <span>Jewelry</span>
+            <span>for the sacred</span>
+        </div>
+    </nav>
+
+    <main id="sanctum" class="show-sanctum">
+        <section class="checkout-shell">
+            <h1>Checkout</h1>
+            <div class="checkout-grid">
+                <div class="checkout-panel">
+                    <h3>Order summary</h3>
+                    <ul id="checkout-list"></ul>
+                    <div class="cart-total-row">
+                        <span>Total</span>
+                        <strong id="checkout-total">$0.00</strong>
+                    </div>
+                </div>
+
+                <form id="checkout-form" class="checkout-form">
+                    <label>
+                        Full name
+                        <input type="text" name="name" required>
+                    </label>
+                    <label>
+                        Email
+                        <input type="email" name="email" required>
+                    </label>
+                    <label>
+                        Shipping address
+                        <textarea name="address" required></textarea>
+                    </label>
+
+                    <div class="payment-group">
+                        <h3>Payment method</h3>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="credit-card" checked>
+                                <span>Credit card</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="cash-app">
+                                <span>Cash App</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="venmo">
+                                <span>Venmo</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="bank-transfer">
+                                <span>Bank transfer</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="payment-detail" data-payment-detail="credit-card">
+                        <label>
+                            Card number
+                            <input type="text" name="card-number" inputmode="numeric" placeholder="1234 5678 9012 3456">
+                        </label>
+                        <div class="inline-grid">
+                            <label>
+                                Expiration
+                                <input type="text" name="card-exp" placeholder="MM/YY">
+                            </label>
+                            <label>
+                                CVC
+                                <input type="text" name="card-cvc" inputmode="numeric" placeholder="123">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="payment-detail" data-payment-detail="cash-app" hidden>
+                        <label>
+                            Cash App cashtag
+                            <input type="text" name="cashapp-handle" value="$Bleedlightsanctum" readonly>
+                        </label>
+                        <div class="cashapp-tag" aria-label="Cash App tag">
+                            <span>Cash App</span>
+                            <strong>$Bleedlightsanctum</strong>
+                        </div>
+                        <p class="payment-note">Send the payment to my Cash App and include your order name or email in the note for confirmation.</p>
+                    </div>
+
+                    <div class="payment-detail" data-payment-detail="venmo" hidden>
+                        <label>
+                            Venmo username
+                            <input type="text" name="venmo-handle" placeholder="@username">
+                        </label>
+                    </div>
+
+                    <div class="payment-detail" data-payment-detail="bank-transfer" hidden>
+                        <label>
+                            Bank transfer details
+                            <textarea name="bank-details" placeholder="Bank name, account name, routing info, or reference notes"></textarea>
+                        </label>
+                    </div>
+
+                    <button type="submit">Place order</button>
+                    <p id="checkout-status" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="site-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
