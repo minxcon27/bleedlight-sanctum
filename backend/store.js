@@ -3,9 +3,16 @@ const path = require('node:path');
 const {
   getDefaultCatalog,
   getDefaultCollections,
+  getDefaultDistricts,
+  getDefaultMaterialsLibrary,
+  getDefaultTutorials,
+  getDefaultBusinessVideos,
   getDefaultTheme,
   normaliseCatalog,
   normaliseCollections,
+  normaliseDistrict,
+  normaliseMaterialLibrary,
+  normaliseVideoLibrary,
   normaliseTheme,
   normaliseMaterialList,
   OWNER_PASSWORD
@@ -38,6 +45,10 @@ function normaliseOrder(order, index = 0) {
 const defaultStore = {
   catalog: getDefaultCatalog(),
   collections: getDefaultCollections(),
+  districts: getDefaultDistricts(),
+  materialsLibrary: getDefaultMaterialsLibrary(),
+  tutorials: getDefaultTutorials(),
+  businessVideos: getDefaultBusinessVideos(),
   theme: getDefaultTheme(),
   ownerPassword: OWNER_PASSWORD,
   orders: []
@@ -47,6 +58,12 @@ function normaliseStore(store) {
   const incoming = store && typeof store === 'object' ? store : {};
   const catalog = normaliseCatalog(Array.isArray(incoming.catalog) ? incoming.catalog : defaultStore.catalog);
   const collections = normaliseCollections(Array.isArray(incoming.collections) ? incoming.collections : defaultStore.collections);
+  const districts = Array.isArray(incoming.districts) && incoming.districts.length
+    ? incoming.districts.map((district, index) => normaliseDistrict(district, index))
+    : getDefaultDistricts();
+  const materialsLibrary = normaliseMaterialLibrary(Array.isArray(incoming.materialsLibrary) ? incoming.materialsLibrary : defaultStore.materialsLibrary);
+  const tutorials = normaliseVideoLibrary(Array.isArray(incoming.tutorials) ? incoming.tutorials : defaultStore.tutorials, defaultStore.tutorials);
+  const businessVideos = normaliseVideoLibrary(Array.isArray(incoming.businessVideos) ? incoming.businessVideos : defaultStore.businessVideos, defaultStore.businessVideos);
   const theme = normaliseTheme(incoming.theme || defaultStore.theme);
   const ownerPassword = typeof incoming.ownerPassword === 'string' && incoming.ownerPassword.trim()
     ? incoming.ownerPassword.trim()
@@ -56,6 +73,10 @@ function normaliseStore(store) {
   return {
     catalog,
     collections,
+    districts,
+    materialsLibrary,
+    tutorials,
+    businessVideos,
     theme,
     ownerPassword,
     orders
