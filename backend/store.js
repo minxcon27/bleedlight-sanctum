@@ -50,9 +50,29 @@ const defaultStore = {
   tutorials: getDefaultTutorials(),
   businessVideos: getDefaultBusinessVideos(),
   theme: getDefaultTheme(),
+  siteContent: getDefaultSiteContent(),
+  requests: [],
+  uploads: [],
   ownerPassword: OWNER_PASSWORD,
   orders: []
 };
+
+function normaliseRequest(reqItem, index = 0) {
+  const source = reqItem && typeof reqItem === 'object' ? reqItem : {};
+  return {
+    id: String(source.id || `request-${Date.now()}-${index}`),
+    name: String(source.name || 'Anonymous traveler').trim() || 'Anonymous traveler',
+    email: String(source.email || '').trim(),
+    requestType: String(source.requestType || 'Custom jewelry request').trim(),
+    districtMood: String(source.districtMood || 'General Sanctum').trim(),
+    budget: String(source.budget || '').trim(),
+    message: String(source.message || '').trim(),
+    attachment: String(source.attachment || '').trim(),
+    targetEmail: 'bleedlightsanctum@gmail.com',
+    status: String(source.status || 'unread'),
+    createdAt: String(source.createdAt || new Date().toISOString())
+  };
+}
 
 function normaliseStore(store) {
   const incoming = store && typeof store === 'object' ? store : {};
@@ -65,6 +85,15 @@ function normaliseStore(store) {
   const tutorials = normaliseVideoLibrary(Array.isArray(incoming.tutorials) ? incoming.tutorials : defaultStore.tutorials, defaultStore.tutorials);
   const businessVideos = normaliseVideoLibrary(Array.isArray(incoming.businessVideos) ? incoming.businessVideos : defaultStore.businessVideos, defaultStore.businessVideos);
   const theme = normaliseTheme(incoming.theme || defaultStore.theme);
+  const siteContent = normaliseSiteContent(incoming.siteContent || defaultStore.siteContent);
+  const requests = Array.isArray(incoming.requests) ? incoming.requests.map((r, i) => normaliseRequest(r, i)) : [];
+  const uploads = Array.isArray(incoming.uploads) ? incoming.uploads.map((u, i) => ({
+    id: String(u.id || `upload-${i}`),
+    url: String(u.url || ''),
+    name: String(u.name || 'Media'),
+    type: String(u.type || 'image'),
+    uploadedAt: String(u.uploadedAt || new Date().toISOString())
+  })) : [];
   const ownerPassword = typeof incoming.ownerPassword === 'string' && incoming.ownerPassword.trim()
     ? incoming.ownerPassword.trim()
     : OWNER_PASSWORD;
@@ -78,6 +107,9 @@ function normaliseStore(store) {
     tutorials,
     businessVideos,
     theme,
+    siteContent,
+    requests,
+    uploads,
     ownerPassword,
     orders
   };

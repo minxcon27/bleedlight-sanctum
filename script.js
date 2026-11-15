@@ -15,7 +15,6 @@
     const ownerStorageKey = "bleedlight-owner-access";
     const cartStorageKey = "bleedlight-cart";
     const orderStorageKey = "bleedlight-orders";
-    const businessEmail = "bleedlightsanctum@gmail.com";
     const defaultOwnerPassword = window.BleedlightData ? window.BleedlightData.OWNER_PASSWORD : "BleedlightSanctum1027";
 
     function getTheme() {
@@ -172,28 +171,6 @@
             .replace(/>/g, "&gt;")
             .replace(/\"/g, "&quot;")
             .replace(/'/g, "&#039;");
-    }
-
-    function attachMediaUploadHandlers() {
-        document.querySelectorAll('input[data-upload-target]').forEach((input) => {
-            input.onchange = function () {
-                const file = this.files && this.files[0];
-                if (!file) {
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function () {
-                    const targetName = this.dataset.uploadTarget;
-                    const scope = this.closest('.owner-item') || this.closest('.owner-collection') || this.closest('.owner-card') || document.body;
-                    const target = scope.querySelector(`[data-district-field="${targetName}"]`) || scope.querySelector(`[data-item-field="${targetName}"]`) || scope.querySelector(`[data-material-field="${targetName}"]`) || scope.querySelector(`[data-collection-field="${targetName}"]`);
-                    if (target) {
-                        target.value = reader.result;
-                    }
-                }.bind(this);
-                reader.readAsDataURL(file);
-            };
-        });
     }
 
     function formatPrice(value) {
@@ -520,16 +497,13 @@
         const districts = getDistricts();
         districtContainer.innerHTML = districts.map((district) => {
             const accent = district.accent || '#d9a63a';
-            const theme = district.theme || {};
             const tag = district.highlighted ? 'Featured district' : 'District experience';
             const features = Array.isArray(district.features) && district.features.length
                 ? district.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')
                 : '<li>Hand-finished details</li>';
-            const sparkleColor = theme.sparkleColor || theme.sparkle || '#f5dca0';
-            const sparkleOpacity = Number(theme.sparkleOpacity) > 0 ? Number(theme.sparkleOpacity) : 0.8;
 
             return `
-                <article class="district-card ${district.highlighted ? 'is-featured' : ''}" style="border-top: 4px solid ${escapeHtml(accent)}; --district-sparkle-color: ${escapeHtml(sparkleColor)}; --district-sparkle-opacity: ${sparkleOpacity};">
+                <article class="district-card ${district.highlighted ? 'is-featured' : ''}" style="border-top: 4px solid ${escapeHtml(accent)};">
                     <div class="district-card-image">
                         <img src="${escapeHtml(district.featuredImage || district.image || 'assets/images/placeholder.jpg')}" alt="${escapeHtml(district.name)} district preview">
                     </div>
@@ -602,8 +576,6 @@
         const districtProducts = (Array.isArray(district.products) && district.products.length)
             ? district.products
             : catalog.slice(0, 3);
-        const sparkleColor = theme.sparkleColor || theme.sparkle || '#f5dca0';
-        const sparkleOpacity = Number(theme.sparkleOpacity) > 0 ? Number(theme.sparkleOpacity) : 0.8;
 
         const listMarkup = districtProducts.map((item) => {
             const image = getPrimaryImage(item);
@@ -638,14 +610,14 @@
         }).join('');
 
         container.innerHTML = `
-            <div class="district-hero" style="--district-bg-start:${escapeHtml(theme.backgroundStart || '#0d1017')}; --district-bg-mid:${escapeHtml(theme.backgroundMid || '#1a1a2a')}; --district-bg-end:${escapeHtml(theme.backgroundEnd || '#43304f')}; --district-accent:${escapeHtml(theme.accent || district.accent || '#d7b6ff')}; --district-glow:${escapeHtml(theme.glow || '#a9d4ff')}; --district-sparkle-color:${escapeHtml(sparkleColor)}; --district-sparkle-opacity:${sparkleOpacity};">
+            <div class="district-hero" style="--district-bg-start:${escapeHtml(theme.backgroundStart || '#0d1017')}; --district-bg-mid:${escapeHtml(theme.backgroundMid || '#1a1a2a')}; --district-bg-end:${escapeHtml(theme.backgroundEnd || '#43304f')}; --district-accent:${escapeHtml(theme.accent || district.accent || '#d7b6ff')}; --district-glow:${escapeHtml(theme.glow || '#a9d4ff')};">
                 <div class="district-hero-overlay"></div>
                 <div class="district-hero-content">
                     <p class="eyebrow">Bleedlight district</p>
                     <h1>${escapeHtml(district.name)}</h1>
                     <p class="district-intro">${escapeHtml(district.tagline || 'A sanctuary of craft')}</p>
                     <div class="district-hero-actions">
-                        <a href="index.html" class="secondary-button district-return-link">Return to Sanctum</a>
+                        <a href="index.html" class="secondary-button">Return to Sanctum</a>
                         <a href="#district-products" class="primary-button-link">Browse pieces</a>
                     </div>
                 </div>
@@ -823,61 +795,42 @@
             return;
         }
 
-        const districts = getDistricts();
-        const baseItems = getCatalog();
-        const groupedSections = districts.length
-            ? districts.map((district) => ({
-                name: district.name,
-                accent: district.accent || '#d9a63a',
-                items: Array.isArray(district.products) && district.products.length ? district.products : baseItems.slice(0, 3)
-            }))
-            : [{ name: 'Sanctum', accent: '#d9a63a', items: baseItems }];
+        const items = getCatalog();
+        grid.innerHTML = items.map((item) => {
+            const materialOptions = getMaterialOptions(item);
+            const validOptions = materialOptions.filter((option) => option.available);
+            const optionsMarkup = validOptions.length
+                ? validOptions.map((option) => `<option value="${escapeHtml(option.name)}">${escapeHtml(option.name)}</option>`).join("")
+                : '<option value="Classic">Classic</option>';
+            const protectedLabel = item.isProtected ? '<span class="concept-protection">Protected concept</span>' : '';
+            const itemImage = getPrimaryImage(item);
 
-        grid.innerHTML = groupedSections.map((section) => `
-            <section class="district-shop-section">
-                <div class="district-shop-header">
-                    <span class="district-tag" style="border-color: ${escapeHtml(section.accent)}; color: ${escapeHtml(section.accent)};">District</span>
-                    <h3>${escapeHtml(section.name)}</h3>
-                </div>
-                <div class="district-shop-grid">
-                    ${section.items.map((item) => {
-                        const materialOptions = getMaterialOptions(item);
-                        const validOptions = materialOptions.filter((option) => option.available);
-                        const optionsMarkup = validOptions.length
-                            ? validOptions.map((option) => `<option value="${escapeHtml(option.name)}">${escapeHtml(option.name)}</option>`).join("")
-                            : '<option value="Classic">Classic</option>';
-                        const protectedLabel = item.isProtected ? '<span class="concept-protection">Protected concept</span>' : '';
-                        const itemImage = getPrimaryImage(item);
-
-                        return `
-                            <article class="shop-card" data-product-id="${escapeHtml(item.id)}">
-                                <div class="shop-image">
-                                    <img src="${escapeHtml(itemImage)}" alt="${escapeHtml(item.name)} jewelry">
-                                    ${protectedLabel}
-                                </div>
-                                <div class="shop-content">
-                                    <h4>${escapeHtml(item.name)}</h4>
-                                    <p>${escapeHtml(item.description)}</p>
-                                    <label class="material-picker">
-                                        Material
-                                        <select class="material-select" data-material-select="${escapeHtml(item.id)}">
-                                            ${optionsMarkup}
-                                        </select>
-                                    </label>
-                                    <div class="shop-meta">
-                                        <strong>${formatPrice(item.price)}</strong>
-                                        <div class="shop-card-actions">
-                                            <button type="button" class="secondary-button product-link-button" data-product-id="${escapeHtml(item.id)}">View</button>
-                                            <button type="button" class="buy-button" data-item-id="${escapeHtml(item.id)}">Add to cart</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
-                        `;
-                    }).join('')}
-                </div>
-            </section>
-        `).join("");
+            return `
+                <article class="shop-card" data-product-id="${escapeHtml(item.id)}">
+                    <div class="shop-image">
+                        <img src="${escapeHtml(itemImage)}" alt="${escapeHtml(item.name)} jewelry">
+                        ${protectedLabel}
+                    </div>
+                    <div class="shop-content">
+                        <h4>${escapeHtml(item.name)}</h4>
+                        <p>${escapeHtml(item.description)}</p>
+                        <label class="material-picker">
+                            Material
+                            <select class="material-select" data-material-select="${escapeHtml(item.id)}">
+                                ${optionsMarkup}
+                            </select>
+                        </label>
+                        <div class="shop-meta">
+                            <strong>${formatPrice(item.price)}</strong>
+                            <div class="shop-card-actions">
+                                <button type="button" class="secondary-button product-link-button" data-product-id="${escapeHtml(item.id)}">View</button>
+                                <button type="button" class="buy-button" data-item-id="${escapeHtml(item.id)}">Add to cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
 
         grid.querySelectorAll(".shop-card").forEach((card) => {
             card.addEventListener("click", function (event) {
@@ -1127,10 +1080,6 @@
                                                     Image URL
                                                     <input data-item-field="image" value="${escapeHtml(item.image)}" type="text">
                                                 </label>
-                                                <label class="upload-label">
-                                                    Upload product image
-                                                    <input type="file" accept="image/*" capture="environment" data-upload-target="image">
-                                                </label>
                                                 <label>
                                                     Description
                                                     <textarea data-item-field="description">${escapeHtml(item.description)}</textarea>
@@ -1190,10 +1139,6 @@
                                     Featured image URL
                                     <input type="text" data-district-field="featuredImage" value="${escapeHtml(district.featuredImage || '')}">
                                 </label>
-                                <label class="upload-label">
-                                    Upload district image
-                                    <input type="file" accept="image/*" capture="environment" data-upload-target="featuredImage">
-                                </label>
                                 <label>
                                     Intro / description
                                     <textarea data-district-field="description">${escapeHtml(district.description || '')}</textarea>
@@ -1212,10 +1157,6 @@
                                         <input type="color" data-district-field="accent" value="${escapeHtml(district.accent || '#d9a63a')}">
                                     </label>
                                     <label>
-                                        Glow color
-                                        <input type="color" data-district-field="sparkleColor" value="${escapeHtml((district.theme && district.theme.sparkleColor) || (district.theme && district.theme.sparkle) || '#f5dca0')}">
-                                    </label>
-                                    <label>
                                         Background start
                                         <input type="color" data-district-field="backgroundStart" value="${escapeHtml((district.theme && district.theme.backgroundStart) || '#0d1017')}">
                                     </label>
@@ -1226,10 +1167,6 @@
                                     <label>
                                         Background end
                                         <input type="color" data-district-field="backgroundEnd" value="${escapeHtml((district.theme && district.theme.backgroundEnd) || '#43304f')}">
-                                    </label>
-                                    <label class="full-width">
-                                        Sparkle opacity
-                                        <input type="range" min="0.1" max="1" step="0.05" data-district-field="sparkleOpacity" value="${Number((district.theme && district.theme.sparkleOpacity) || 0.8).toFixed(2)}">
                                     </label>
                                 </div>
                                 <label class="checkbox-row">
@@ -1491,8 +1428,6 @@
             panelSection.classList.toggle("is-active", isActive);
         });
 
-        attachMediaUploadHandlers();
-
         panel.querySelectorAll("button[data-action]").forEach((button) => {
             button.addEventListener("click", function (event) {
                 const target = event.currentTarget;
@@ -1564,9 +1499,7 @@
                             mutedText: 'rgba(227, 214, 245, 0.8)',
                             borderColor: 'rgba(174, 130, 255, 0.52)',
                             panelBorder: 'rgba(184, 156, 255, 0.4)',
-                            sparkle: district.sparkleColor || '#f5dca0',
-                            sparkleColor: district.sparkleColor || '#f5dca0',
-                            sparkleOpacity: Number(district.sparkleOpacity) > 0 ? Number(district.sparkleOpacity) : 0.8
+                            sparkle: 'rgba(186, 220, 255, 0.9)'
                         };
 
                         return {
@@ -2070,18 +2003,7 @@
                     return;
                 }
 
-                const formData = new FormData(contactForm);
-                const name = String(formData.get('name') || 'friend').trim();
-                const email = String(formData.get('email') || '').trim();
-                const requestType = String(formData.get('request-type') || 'custom jewelry request').trim();
-                const message = String(formData.get('message') || '').trim();
-                const subject = encodeURIComponent(`Bleedlight Sanctum request - ${requestType}`);
-                const body = encodeURIComponent(
-                    `Name: ${name}\nEmail: ${email || 'Not provided'}\nRequest type: ${requestType}\n\n${message}`
-                );
-
-                window.location.href = `mailto:${businessEmail}?subject=${subject}&body=${body}`;
-                formStatus.textContent = "The Sanctum has received your message. We’ll be in touch shortly.";
+                formStatus.textContent = "Thank you — your message has been received. I’ll be in touch soon.";
                 formStatus.style.color = "#f5d6e4";
                 contactForm.reset();
             });
