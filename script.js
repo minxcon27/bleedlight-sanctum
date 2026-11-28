@@ -3007,9 +3007,41 @@
 
     function initialiseNav() {
         if (navToggle && navMenu) {
+            if (!navMenu.querySelector('.nav-close')) {
+                const closeButton = document.createElement('button');
+                closeButton.type = 'button';
+                closeButton.className = 'nav-close';
+                closeButton.setAttribute('aria-label', 'Close navigation');
+                closeButton.textContent = 'Close';
+                navMenu.insertBefore(closeButton, navMenu.firstChild);
+            }
+
+            const navLinksContainer = navMenu.querySelector('.nav-links');
+            if (navLinksContainer && !navLinksContainer.querySelector('[data-owner-nav-link]')) {
+                const ownerLink = document.createElement('a');
+                ownerLink.href = 'owner.html';
+                ownerLink.dataset.ownerNavLink = 'true';
+                ownerLink.textContent = 'Owner Tools';
+                navLinksContainer.appendChild(ownerLink);
+            }
+
             if (navToggle.parentElement === navMenu) {
                 navMenu.parentNode.insertBefore(navToggle, navMenu);
             }
+
+            const closeNav = function () {
+                body.classList.remove('nav-open');
+                navToggle.classList.remove('is-open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.setAttribute('aria-label', 'Open navigation');
+            };
+
+            const openNav = function () {
+                body.classList.add('nav-open');
+                navToggle.classList.add('is-open');
+                navToggle.setAttribute('aria-expanded', 'true');
+                navToggle.setAttribute('aria-label', 'Close navigation');
+            };
 
             const updateNavState = function () {
                 const isOpen = body.classList.contains("nav-open");
@@ -3018,6 +3050,7 @@
                     navMenu.style.opacity = isOpen ? '1' : '0';
                     navMenu.style.visibility = isOpen ? 'visible' : 'hidden';
                 } else {
+                    closeNav();
                     navMenu.style.transform = "none";
                     navMenu.style.opacity = '1';
                     navMenu.style.visibility = 'visible';
@@ -3025,9 +3058,14 @@
             };
 
             navToggle.addEventListener("click", function () {
-                const isOpen = body.classList.toggle("nav-open");
-                navToggle.classList.toggle("is-open", isOpen);
-                navToggle.setAttribute("aria-expanded", String(isOpen));
+                const isOpen = !body.classList.contains('nav-open');
+                if (isOpen) openNav();
+                else closeNav();
+                updateNavState();
+            });
+
+            navMenu.querySelector('.nav-close')?.addEventListener('click', function () {
+                closeNav();
                 updateNavState();
             });
 
@@ -3043,11 +3081,28 @@
                 }
 
                 link.addEventListener("click", function () {
-                    body.classList.remove("nav-open");
-                    navToggle.classList.remove("is-open");
-                    navToggle.setAttribute("aria-expanded", "false");
+                    closeNav();
                     updateNavState();
                 });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && body.classList.contains('nav-open')) {
+                    closeNav();
+                    updateNavState();
+                }
+            });
+
+            document.addEventListener('click', function (event) {
+                if (window.innerWidth > 840 || !body.classList.contains('nav-open')) {
+                    return;
+                }
+                const clickedInsideNav = navMenu.contains(event.target);
+                const clickedToggle = navToggle.contains(event.target);
+                if (!clickedInsideNav && !clickedToggle) {
+                    closeNav();
+                    updateNavState();
+                }
             });
 
             window.addEventListener("resize", updateNavState);

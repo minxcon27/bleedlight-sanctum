@@ -1099,6 +1099,7 @@ button {
         width: min(78vw, 280px);
         padding-top: 80px;
         box-shadow: 18px 0 42px rgba(0, 0, 0, 0.28);
+        overflow-y: auto;
     }
 
     body.nav-open #sanctum-nav {
@@ -1113,6 +1114,10 @@ button {
 
     .nav-toggle {
         display: flex !important;
+    }
+
+    .nav-close {
+        display: inline-flex;
     }
 
     #landing,
@@ -1138,6 +1143,18 @@ button {
     .marquee-track span {
         font-size: 0.7rem;
         letter-spacing: 0.09em;
+    }
+}
+
+@media (max-width: 640px) {
+    .owner-panel {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        max-height: 88vh;
+        border-radius: 18px 18px 0 0;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
 }
 
@@ -2420,5 +2437,66 @@ button {
     font-size: 0.68rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
+}
+
+.nav-toggle {
+    position: fixed;
+    left: 14px;
+    top: 14px;
+    z-index: 1400;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(244, 215, 138, 0.44);
+    background: rgba(28, 10, 8, 0.9);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-direction: column;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+}
+
+.nav-toggle span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: rgba(255, 245, 222, 0.95);
+    border-radius: 999px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle.is-open span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle.is-open span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle.is-open span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+.nav-close {
+    display: none;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 215, 138, 0.35);
+    background: rgba(216, 166, 58, 0.12);
+    color: #fff4d7;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    align-self: flex-end;
+}
+
+.nav-close:hover,
+.nav-close:focus-visible {
+    background: rgba(216, 166, 58, 0.24);
 }
 
