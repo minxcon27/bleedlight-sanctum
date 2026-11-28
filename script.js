@@ -891,14 +891,11 @@
         const districts = getDistricts();
         districtContainer.innerHTML = districts.map((district) => {
             const accent = district.accent || '#d9a63a';
-            const theme = district.theme || {};
             const tag = district.highlighted ? 'Featured district' : 'District experience';
             const metalProfile = getDistrictMetalProfile(district);
             const features = Array.isArray(district.features) && district.features.length
                 ? district.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')
                 : '<li>Hand-finished details</li>';
-            const sparkleColor = theme.sparkleColor || theme.sparkle || '#f5dca0';
-            const sparkleOpacity = Number(theme.sparkleOpacity) > 0 ? Number(theme.sparkleOpacity) : 0.8;
 
             return `
                 <article class="district-card ${district.highlighted ? 'is-featured' : ''}" style="border-top: 4px solid ${escapeHtml(accent)}; --district-sparkle-color: ${escapeHtml(sparkleColor)}; --district-sparkle-opacity: ${sparkleOpacity}; --district-metal:${escapeHtml(metalProfile.gradient)};">
@@ -1021,7 +1018,7 @@
                     <p class="district-intro">${escapeHtml(district.tagline || 'A sanctuary of craft')}</p>
                     <p class="district-metal-banner"><strong>${escapeHtml(metalProfile.title)}</strong><span>${escapeHtml(metalProfile.blend)}</span></p>
                     <div class="district-hero-actions">
-                        <a href="index.html" class="secondary-button district-return-link">Return to Sanctum</a>
+                        <a href="index.html" class="secondary-button">Return to Sanctum</a>
                         <a href="#district-products" class="primary-button-link">Browse pieces</a>
                     </div>
                 </div>
@@ -1196,15 +1193,15 @@
             return;
         }
 
-        const districts = getDistricts();
-        const baseItems = getCatalog();
-        const groupedSections = districts.length
-            ? districts.map((district) => ({
-                name: district.name,
-                accent: district.accent || '#d9a63a',
-                items: Array.isArray(district.products) && district.products.length ? district.products : baseItems.slice(0, 3)
-            }))
-            : [{ name: 'Sanctum', accent: '#d9a63a', items: baseItems }];
+        const items = getCatalog();
+        grid.innerHTML = items.map((item) => {
+            const materialOptions = getMaterialOptions(item);
+            const validOptions = materialOptions.filter((option) => option.available);
+            const optionsMarkup = validOptions.length
+                ? validOptions.map((option) => `<option value="${escapeHtml(option.name)}">${escapeHtml(option.name)}</option>`).join("")
+                : '<option value="Classic">Classic</option>';
+            const protectedLabel = item.isProtected ? '<span class="concept-protection">Protected concept</span>' : '';
+            const itemImage = getPrimaryImage(item);
 
         grid.innerHTML = groupedSections.map((section) => `
             <section class="district-shop-section">
@@ -1690,10 +1687,6 @@
                                     Featured image URL
                                     <input type="text" data-district-field="featuredImage" value="${escapeHtml(district.featuredImage || '')}">
                                 </label>
-                                <label class="upload-label">
-                                    Upload district image
-                                    <input type="file" accept="image/*" capture="environment" data-upload-target="featuredImage">
-                                </label>
                                 <label>
                                     Intro / description
                                     <textarea data-district-field="description">${escapeHtml(district.description || '')}</textarea>
@@ -1712,10 +1705,6 @@
                                         <input type="color" data-district-field="accent" value="${escapeHtml(district.accent || '#d9a63a')}">
                                     </label>
                                     <label>
-                                        Glow color
-                                        <input type="color" data-district-field="sparkleColor" value="${escapeHtml((district.theme && district.theme.sparkleColor) || (district.theme && district.theme.sparkle) || '#f5dca0')}">
-                                    </label>
-                                    <label>
                                         Background start
                                         <input type="color" data-district-field="backgroundStart" value="${escapeHtml((district.theme && district.theme.backgroundStart) || '#0d1017')}">
                                     </label>
@@ -1726,10 +1715,6 @@
                                     <label>
                                         Background end
                                         <input type="color" data-district-field="backgroundEnd" value="${escapeHtml((district.theme && district.theme.backgroundEnd) || '#43304f')}">
-                                    </label>
-                                    <label class="full-width">
-                                        Sparkle opacity
-                                        <input type="range" min="0.1" max="1" step="0.05" data-district-field="sparkleOpacity" value="${Number((district.theme && district.theme.sparkleOpacity) || 0.8).toFixed(2)}">
                                     </label>
                                 </div>
                                 <label class="checkbox-row">
@@ -2390,9 +2375,7 @@
                             mutedText: 'rgba(227, 214, 245, 0.8)',
                             borderColor: 'rgba(174, 130, 255, 0.52)',
                             panelBorder: 'rgba(184, 156, 255, 0.4)',
-                            sparkle: district.sparkleColor || '#f5dca0',
-                            sparkleColor: district.sparkleColor || '#f5dca0',
-                            sparkleOpacity: Number(district.sparkleOpacity) > 0 ? Number(district.sparkleOpacity) : 0.8
+                            sparkle: 'rgba(186, 220, 255, 0.9)'
                         };
 
                         return {
@@ -3120,18 +3103,7 @@
                     return;
                 }
 
-                const formData = new FormData(contactForm);
-                const name = String(formData.get('name') || 'friend').trim();
-                const email = String(formData.get('email') || '').trim();
-                const requestType = String(formData.get('request-type') || 'custom jewelry request').trim();
-                const message = String(formData.get('message') || '').trim();
-                const subject = encodeURIComponent(`Bleedlight Sanctum request - ${requestType}`);
-                const body = encodeURIComponent(
-                    `Name: ${name}\nEmail: ${email || 'Not provided'}\nRequest type: ${requestType}\n\n${message}`
-                );
-
-                window.location.href = `mailto:${businessEmail}?subject=${subject}&body=${body}`;
-                formStatus.textContent = "The Sanctum has received your message. We’ll be in touch shortly.";
+                formStatus.textContent = "Thank you — your message has been received. I’ll be in touch soon.";
                 formStatus.style.color = "#f5d6e4";
                 contactForm.reset();
             });

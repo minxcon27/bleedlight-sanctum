@@ -61,6 +61,23 @@ const defaultStore = {
   orders: []
 };
 
+function normaliseRequest(reqItem, index = 0) {
+  const source = reqItem && typeof reqItem === 'object' ? reqItem : {};
+  return {
+    id: String(source.id || `request-${Date.now()}-${index}`),
+    name: String(source.name || 'Anonymous traveler').trim() || 'Anonymous traveler',
+    email: String(source.email || '').trim(),
+    requestType: String(source.requestType || 'Custom jewelry request').trim(),
+    districtMood: String(source.districtMood || 'General Sanctum').trim(),
+    budget: String(source.budget || '').trim(),
+    message: String(source.message || '').trim(),
+    attachment: String(source.attachment || '').trim(),
+    targetEmail: 'bleedlightsanctum@gmail.com',
+    status: String(source.status || 'unread'),
+    createdAt: String(source.createdAt || new Date().toISOString())
+  };
+}
+
 function normaliseStore(store) {
   const incoming = store && typeof store === 'object' ? store : {};
   const catalog = Array.isArray(incoming.catalog) && incoming.catalog.length
@@ -91,6 +108,9 @@ function normaliseStore(store) {
     mediaLibrary,
     siteSettings,
     theme,
+    siteContent,
+    requests,
+    uploads,
     ownerPassword,
     orders
   };

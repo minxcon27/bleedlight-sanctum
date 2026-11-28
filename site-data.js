@@ -4,6 +4,7 @@
             id: 'cherry-heart',
             name: 'Cherry Heart',
             image: 'assets/images/cherry-heart-hero.jpg',
+            images: ['assets/images/cherry-heart-hero.jpg', 'assets/images/cherry-heart-closeup.jpg'],
             description: 'A vivid expression of passion, desire, and devotion.',
             price: 180,
             materials: [
@@ -11,12 +12,15 @@
                 { name: 'Sterling silver', available: true, stock: 4 },
                 { name: 'On hold', available: false, stock: 0 }
             ],
-            isProtected: true
+            isProtected: true,
+            styleTag: 'Devotion',
+            districtId: 'ember-quarter'
         },
         {
             id: 'sacred-geoprism',
             name: 'Sacred Geoprism',
             image: 'assets/images/sacred-geoprism hero.jpg',
+            images: ['assets/images/sacred-geoprism hero.jpg'],
             description: 'Geometry transformed into wearable ritual.',
             price: 210,
             materials: [
@@ -24,12 +28,15 @@
                 { name: 'Antique bronze', available: true, stock: 3 },
                 { name: 'Blackened steel', available: false, stock: 0 }
             ],
-            isProtected: true
+            isProtected: true,
+            styleTag: 'Ceremonial',
+            districtId: 'opaline-district'
         },
         {
             id: 'ember-coil',
             name: 'Ember Coil',
             image: 'assets/images/ember-coil hero.jpg',
+            images: ['assets/images/ember-coil hero.jpg'],
             description: 'A little fire wrapped around the body.',
             price: 195,
             materials: [
@@ -37,16 +44,45 @@
                 { name: 'Gunmetal', available: true, stock: 2 },
                 { name: 'Custom finish', available: false, stock: 0 }
             ],
-            isProtected: false
+            isProtected: false,
+            styleTag: 'Ritual',
+            districtId: 'lucent-vault'
         }
     ];
 
     const DEFAULT_COLLECTIONS = [
         {
+            id: 'opaline-visions',
+            name: 'Opaline Visions',
+            description: 'Iridescent geometry and fluid silhouettes forged for atmospheric transformation.',
+            districtId: 'opaline-district',
+            style: 'editorial',
+            accent: '#d7b6ff',
+            image: 'assets/images/sacred-geoprism hero.jpg',
+            images: ['assets/images/sacred-geoprism hero.jpg'],
+            items: [DEFAULT_ITEMS[1]]
+        },
+        {
+            id: 'ember-devotions',
+            name: 'Ember Devotions',
+            description: 'Intimate, warm silhouettes sculpted for closeness, passion, and daily ritual.',
+            districtId: 'ember-quarter',
+            style: 'gallery',
+            accent: '#f6b26b',
+            image: 'assets/images/cherry-heart-hero.jpg',
+            images: ['assets/images/cherry-heart-hero.jpg', 'assets/images/cherry-heart-closeup.jpg'],
+            items: [DEFAULT_ITEMS[0]]
+        },
+        {
             id: 'sanctum-foundations',
             name: 'Sanctum Foundations',
-            description: 'Core ritual pieces designed for everyday devotion.',
-            items: DEFAULT_ITEMS.map((item) => ({ ...item }))
+            description: 'Core ceremonial pieces designed for precision, light, and everyday devotion.',
+            districtId: 'lucent-vault',
+            style: 'vault',
+            accent: '#d9a63a',
+            image: 'assets/images/ember-coil hero.jpg',
+            images: ['assets/images/ember-coil hero.jpg'],
+            items: [DEFAULT_ITEMS[2]]
         }
     ];
 
@@ -66,12 +102,14 @@
                 accent: '#d7b6ff',
                 accentStrong: '#f0d6ff',
                 glow: '#a9d4ff',
-                surface: 'rgba(20, 14, 27, 0.72)',
+                surface: '#140e1b',
                 text: '#f9f2ff',
                 headingColor: '#f2d8ff',
-                mutedText: 'rgba(227, 214, 245, 0.8)',
-                borderColor: 'rgba(174, 130, 255, 0.52)',
-                panelBorder: 'rgba(184, 156, 255, 0.4)',
+                mutedText: '#e3d6f5',
+                borderColor: '#ae82ff',
+                panelBorder: '#b89cff',
+                sparkleColor: '#badcff',
+                sparkleOpacity: 0.9,
                 sparkle: 'rgba(186, 220, 255, 0.9)'
             },
             features: [
@@ -97,12 +135,14 @@
                 accent: '#f6b26b',
                 accentStrong: '#ffd8a1',
                 glow: '#ffbf6b',
-                surface: 'rgba(46, 24, 15, 0.72)',
+                surface: '#2e180f',
                 text: '#fff5eb',
                 headingColor: '#ffd4a6',
-                mutedText: 'rgba(255, 231, 194, 0.8)',
-                borderColor: 'rgba(255, 146, 89, 0.5)',
-                panelBorder: 'rgba(255, 190, 118, 0.42)',
+                mutedText: '#ffe7c2',
+                borderColor: '#ff9259',
+                panelBorder: '#ffbe76',
+                sparkleColor: '#ffd69e',
+                sparkleOpacity: 0.88,
                 sparkle: 'rgba(255, 214, 158, 0.9)'
             },
             features: [
@@ -128,12 +168,14 @@
                 accent: '#d9a63a',
                 accentStrong: '#f8d98d',
                 glow: '#ffd666',
-                surface: 'rgba(22, 18, 17, 0.72)',
+                surface: '#161211',
                 text: '#fdf4d8',
                 headingColor: '#f9e5a6',
-                mutedText: 'rgba(246, 230, 177, 0.8)',
-                borderColor: 'rgba(212, 165, 76, 0.48)',
-                panelBorder: 'rgba(242, 194, 93, 0.4)',
+                mutedText: '#f6e6b1',
+                borderColor: '#d4a54c',
+                panelBorder: '#f2c25d',
+                sparkleColor: '#ffffc0',
+                sparkleOpacity: 0.9,
                 sparkle: 'rgba(255, 255, 192, 0.9)'
             },
             features: [
@@ -349,16 +391,248 @@
         sparkleOpacity: 1,
         motionSpeed: 18,
         showSparkles: true,
-        brandName: 'Bleedlight Sanctum'
+        brandName: 'Bleedlight Sanctum',
+        headingFont: '"Cinzel Decorative", "Cinzel", Georgia, serif',
+        bodyFont: '"Manrope", "Segoe UI", sans-serif',
+        cardRadius: 20
+    };
+
+    const DEFAULT_SITE_CONTENT = {
+        nav: {
+            metaTop: 'Jewelry',
+            metaBottom: 'for the sacred'
+        },
+        home: {
+            heroTitle: 'Bleedlight Sanctum',
+            heroSubtitle: 'Jewelry forged for those who wear stories.',
+            enterButtonText: 'Enter the Sanctum',
+            sanctumHeading: 'The Sanctum',
+            sanctumIntro: 'Welcome to the collection.',
+            districtsHeading: 'Districts of the Sanctum',
+            districtsIntro: 'Each zone carries its own mood, pace, and philosophy of devotion.',
+            collectionsHeading: 'Collections',
+            collectionsIntro: 'Discover pieces forged for those who wear stories.',
+            collectionsCtaText: 'Enter the Shop',
+            circleHeading: 'Enter the Circle',
+            circleIntro: 'Stay connected with the Sanctum, request bespoke talismans, and support the craft.'
+        },
+        shop: {
+            pageEyebrow: 'Curated Artifacts',
+            pageTitle: 'Shop',
+            pageIntro: 'Explore every collection grouped by the living district that forged it.',
+            cartHeading: 'Your Vessel',
+            checkoutButtonText: 'Continue to checkout',
+            unassignedDistrictLabel: 'Sanctum Archive'
+        },
+        districtsPage: {
+            pageEyebrow: 'The Sanctum Map',
+            pageTitle: 'District Directory',
+            pageIntro: 'Enter a district to explore the mood, lore, and jewelry tied to that living storefront experience.',
+            returnButtonText: 'Return to Sanctum'
+        },
+        care: {
+            pageTitle: 'Jewelry Care Guide',
+            pageIntro: 'Keep your sacred pieces radiant, protected, and ready for your next ritual.',
+            cards: [
+                {
+                    title: 'Daily wear',
+                    body: 'Remove your jewelry before swimming, showering, or applying lotions, perfumes, and oils. Fragrance, sweat, and moisture can dull the finish over time.'
+                },
+                {
+                    title: 'Storage',
+                    body: 'Keep each piece in a dry, soft pouch or jewelry box away from direct sunlight and humidity. Storing pieces separately helps prevent scratches and tangling.'
+                },
+                {
+                    title: 'Cleaning',
+                    body: 'Use a soft, lint-free cloth to gently polish your jewelry after wearing. For a deeper clean, use lukewarm water and a very mild soap, then dry completely before storing.'
+                },
+                {
+                    title: 'Gold vermeil & plated finishes',
+                    body: 'These finishes are beautiful but more delicate than solid metal. Avoid harsh chemicals, abrasive cloths, and repeated contact with water or body products.'
+                },
+                {
+                    title: 'Metal care',
+                    body: 'Silver and bronze alloys can naturally patina over time. If you love that aged look, let it develop naturally. If you prefer shine, polish gently with a soft cloth.'
+                },
+                {
+                    title: 'When in doubt',
+                    body: 'Give each piece a quick wipe after wear and store it somewhere cool and dry. Thoughtful care keeps your sanctuary pieces glowing beautifully for years.'
+                }
+            ]
+        },
+        about: {
+            pageTitle: 'The Maker',
+            intro: 'Welcome to Bleedlight Sanctum! My name is Mye Bryant, and I am the creator behind this handcrafted jewelry collection. Each piece is designed with care and attention to detail, reflecting my passion for storytelling through wearable art.',
+            aboutHeading: 'About Me',
+            aboutBody: 'I have been creating jewelry for over 5 years, drawing inspiration from nature, mythology, personal transformations, and the stories that shape our lives. Each piece is crafted with special attention and charged with good intentions.',
+            storyHeading: 'Our Story',
+            storyBody: 'Bleedlight Sanctum was born out of a desire to create jewelry that goes beyond aesthetics, offering a deeper connection to the wearer. Most items are one of a kind and the community around them shapes the realm.',
+            supportHeading: 'How to Support',
+            supportBody: 'You can purchase collections directly from the Shop, commission a custom piece through Enter the Circle, share our work, or support the studio directly.'
+        },
+        contact: {
+            pageTitle: 'Enter the Circle',
+            intro: 'Have a special request, custom ritual jewelry idea, or bespoke sizing vision? Share your concept below — every message is delivered to our studio ledger and routed to bleedlightsanctum@gmail.com.',
+            businessEmail: 'bleedlightsanctum@gmail.com',
+            formHeading: 'Commission & Special Request',
+            formIntro: 'Tell us the story, metal, district mood, or talisman you want forged.',
+            submitLabel: 'Send to the Sanctum',
+            loreConfirmation: 'The Sanctum has received your message. Your vision has been inscribed in our archive and dispatched to bleedlightsanctum@gmail.com — we will be in touch shortly.',
+            socials: [
+                {
+                    id: 'instagram',
+                    label: 'Instagram',
+                    handle: '@bleedlight.sanctum',
+                    url: 'https://www.instagram.com/bleedlight.sanctum/'
+                },
+                {
+                    id: 'youtube',
+                    label: 'YouTube',
+                    handle: '@bleedlightsanctum',
+                    url: 'https://www.youtube.com/@bleedlightsanctum'
+                }
+            ],
+            supportOptions: [
+                {
+                    id: 'support-shop',
+                    title: 'Collect from the Shop',
+                    description: 'Acquire finished ritual artifacts directly from our living districts.',
+                    url: 'shop.html',
+                    buttonText: 'Browse the Shop'
+                },
+                {
+                    id: 'support-cashapp',
+                    title: 'Support via Cash App',
+                    description: 'Send direct studio patronage or custom deposit tips to $Bleedlightsanctum.',
+                    url: 'https://cash.app/$Bleedlightsanctum',
+                    buttonText: 'Open Cash App'
+                },
+                {
+                    id: 'support-venmo',
+                    title: 'Support via Venmo',
+                    description: 'Contribute toward raw metals, stones, and studio forging.',
+                    url: 'https://venmo.com/',
+                    buttonText: 'Open Venmo'
+                }
+            ]
+        },
+        checkout: {
+            pageTitle: 'Checkout',
+            summaryHeading: 'Order summary',
+            placeOrderText: 'Place order',
+            paymentOptions: [
+                {
+                    id: 'credit-card',
+                    label: 'Credit card',
+                    handle: 'Card Checkout',
+                    url: 'https://stripe.com',
+                    instructions: 'Enter your card details or use the external checkout link to complete your ritual order.',
+                    enabled: true
+                },
+                {
+                    id: 'cash-app',
+                    label: 'Cash App',
+                    handle: '$Bleedlightsanctum',
+                    url: 'https://cash.app/$Bleedlightsanctum',
+                    instructions: 'Send the payment to $Bleedlightsanctum and include your order name or email in the note.',
+                    enabled: true
+                },
+                {
+                    id: 'venmo',
+                    label: 'Venmo',
+                    handle: '@BleedlightSanctum',
+                    url: 'https://venmo.com/',
+                    instructions: 'Tap Open Venmo to send your total and include your order email in the note.',
+                    enabled: true
+                },
+                {
+                    id: 'bank-transfer',
+                    label: 'Bank transfer',
+                    handle: 'Direct Transfer',
+                    url: 'mailto:bleedlightsanctum@gmail.com?subject=Bleedlight%20Sanctum%20Bank%20Transfer%20Order',
+                    instructions: 'Submit your order and we will send invoice & transfer routing instructions to your email.',
+                    enabled: true
+                }
+            ]
+        }
     };
 
     const STORAGE_KEY = 'bleedlight-sanctum-items';
     const COLLECTION_KEY = 'bleedlight-sanctum-collections';
+    const DISTRICT_KEY = 'bleedlight-sanctum-districts';
     const THEME_KEY = 'bleedlight-sanctum-theme';
     const MEDIA_LIBRARY_KEY = 'bleedlight-media-library';
     const SITE_SETTINGS_KEY = 'bleedlight-site-settings';
     const OWNER_PASSWORD_KEY = 'bleedlight-owner-password';
     const OWNER_PASSWORD = '';
+
+    function toHexColor(value, fallbackHex = '#d9a63a') {
+        const raw = String(value || '').trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
+            return raw.toLowerCase();
+        }
+        if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+            const r = raw[1];
+            const g = raw[2];
+            const b = raw[3];
+            return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+        }
+        const rgbaMatch = raw.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+        if (rgbaMatch) {
+            const toHex = (n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, '0');
+            return `#${toHex(rgbaMatch[1])}${toHex(rgbaMatch[2])}${toHex(rgbaMatch[3])}`;
+        }
+        return fallbackHex;
+    }
+
+    function hexToRgba(hexValue, alpha = 1) {
+        const hex = toHexColor(hexValue, '#ffffff').slice(1);
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        const safeAlpha = Math.max(0, Math.min(1, Number.isFinite(Number(alpha)) ? Number(alpha) : 1));
+        return `rgba(${r}, ${g}, ${b}, ${safeAlpha})`;
+    }
+
+    function broadcastSync(scope = 'all') {
+        if (typeof global.BroadcastChannel === 'function') {
+            try {
+                const channel = new global.BroadcastChannel('bleedlight-sanctum-sync');
+                channel.postMessage({ scope, timestamp: Date.now() });
+                channel.close();
+            } catch (error) {
+                // Ignore BroadcastChannel errors in restricted contexts.
+            }
+        }
+    }
+
+    let pendingSyncPromises = [];
+    function queueBackendSync(url, method, payload) {
+        if (typeof global.fetch !== 'function' || typeof window === 'undefined') {
+            return Promise.resolve(null);
+        }
+
+        const promise = global.fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then((res) => (res && res.ok ? res.json().catch(() => null) : null))
+            .catch(() => null);
+
+        pendingSyncPromises.push(promise);
+        promise.finally(() => {
+            pendingSyncPromises = pendingSyncPromises.filter((item) => item !== promise);
+        });
+        return promise;
+    }
+
+    async function flushBackendSync() {
+        if (!pendingSyncPromises.length) {
+            return;
+        }
+        await Promise.allSettled([...pendingSyncPromises]);
+    }
 
     function normaliseMaterial(material) {
         if (typeof material === 'string') {
@@ -444,7 +718,10 @@
             sparkleOpacity: Number.isFinite(sparkleOpacity) ? sparkleOpacity : baseTheme.sparkleOpacity,
             motionSpeed: Number.isFinite(motionSpeed) ? motionSpeed : baseTheme.motionSpeed,
             showSparkles: Boolean(nextTheme.showSparkles !== false),
-            brandName: String(nextTheme.brandName || baseTheme.brandName)
+            brandName: String(nextTheme.brandName || baseTheme.brandName),
+            headingFont: String(nextTheme.headingFont || baseTheme.headingFont),
+            bodyFont: String(nextTheme.bodyFont || baseTheme.bodyFont),
+            cardRadius: Number.isFinite(Number(nextTheme.cardRadius)) ? Math.max(4, Math.min(36, Number(nextTheme.cardRadius))) : baseTheme.cardRadius
         };
     }
 
@@ -466,6 +743,10 @@
             .filter((value, position, array) => array.indexOf(value) === position)
             .slice(0, 12);
 
+        const notes = Array.isArray(item && item.craftsmanshipNotes)
+            ? item.craftsmanshipNotes.map((entry) => String(entry || '').trim()).filter(Boolean)
+            : [];
+
         return {
             id: String(item && item.id ? item.id : 'item-' + index),
             name: String(item && item.name ? item.name : 'Untitled piece'),
@@ -485,6 +766,7 @@
 
     function normaliseCollection(collection, index) {
         const items = Array.isArray(collection && collection.items) ? collection.items : [];
+        const fallbackDistrict = index === 0 ? 'opaline-district' : index === 1 ? 'ember-quarter' : 'lucent-vault';
         return {
             id: String(collection && collection.id ? collection.id : 'collection-' + index),
             name: String(collection && collection.name ? collection.name : 'New collection'),
@@ -505,6 +787,11 @@
         ];
 
         const nextTheme = typeof source.theme === 'object' && source.theme ? source.theme : {};
+        const accentHex = toHexColor(nextTheme.accent || source.accent, '#d9a63a');
+        const sparkleColor = toHexColor(nextTheme.sparkleColor || nextTheme.sparkle, '#ffdd9b');
+        const sparkleOpacity = Number.isFinite(Number(nextTheme.sparkleOpacity))
+            ? Math.max(0, Math.min(1, Number(nextTheme.sparkleOpacity)))
+            : 0.88;
 
         return {
             id: String(source.id || `district-${index + 1}`),
@@ -519,21 +806,80 @@
             highlighted: Boolean(source.highlighted),
             active: Boolean(source.active),
             theme: {
-                backgroundStart: String(nextTheme.backgroundStart || '#1d0805'),
-                backgroundMid: String(nextTheme.backgroundMid || '#4a180f'),
-                backgroundEnd: String(nextTheme.backgroundEnd || '#7a3f17'),
-                accent: String(nextTheme.accent || source.accent || '#d9a63a'),
-                accentStrong: String(nextTheme.accentStrong || '#f4d78a'),
-                glow: String(nextTheme.glow || '#ffc966'),
-                surface: String(nextTheme.surface || 'rgba(40, 17, 8, 0.63)'),
-                text: String(nextTheme.text || '#f9f2e8'),
-                headingColor: String(nextTheme.headingColor || '#f8deae'),
-                mutedText: String(nextTheme.mutedText || 'rgba(243, 226, 195, 0.82)'),
-                borderColor: String(nextTheme.borderColor || 'rgba(255, 130, 160, 0.42)'),
-                panelBorder: String(nextTheme.panelBorder || 'rgba(255, 172, 92, 0.36)'),
-                sparkle: String(nextTheme.sparkle || 'rgba(255, 221, 155, 0.95)'),
-                sparkleColor: String(nextTheme.sparkleColor || nextTheme.sparkle || '#f5dca0'),
-                sparkleOpacity: Number(nextTheme.sparkleOpacity) > 0 ? Number(nextTheme.sparkleOpacity) : 0.8
+                backgroundStart: toHexColor(nextTheme.backgroundStart, '#1d0805'),
+                backgroundMid: toHexColor(nextTheme.backgroundMid, '#4a180f'),
+                backgroundEnd: toHexColor(nextTheme.backgroundEnd, '#7a3f17'),
+                accent: accentHex,
+                accentStrong: toHexColor(nextTheme.accentStrong, '#f4d78a'),
+                glow: toHexColor(nextTheme.glow, '#ffc966'),
+                surface: toHexColor(nextTheme.surface, '#281108'),
+                text: toHexColor(nextTheme.text, '#f9f2e8'),
+                headingColor: toHexColor(nextTheme.headingColor, '#f8deae'),
+                mutedText: toHexColor(nextTheme.mutedText, '#f3e2c3'),
+                borderColor: toHexColor(nextTheme.borderColor, '#ff82a0'),
+                panelBorder: toHexColor(nextTheme.panelBorder, '#ffac5c'),
+                sparkleColor,
+                sparkleOpacity,
+                sparkle: hexToRgba(sparkleColor, sparkleOpacity)
+            }
+        };
+    }
+
+    function normaliseSiteContent(content) {
+        const base = getDefaultSiteContent();
+        const incoming = content && typeof content === 'object' ? content : {};
+
+        return {
+            nav: { ...base.nav, ...(incoming.nav || {}) },
+            home: { ...base.home, ...(incoming.home || {}) },
+            shop: { ...base.shop, ...(incoming.shop || {}) },
+            districtsPage: { ...base.districtsPage, ...(incoming.districtsPage || {}) },
+            care: {
+                ...base.care,
+                ...(incoming.care || {}),
+                cards: Array.isArray(incoming.care && incoming.care.cards) && incoming.care.cards.length
+                    ? incoming.care.cards.map((card) => ({
+                        title: String(card && card.title ? card.title : 'Care note'),
+                        body: String(card && card.body ? card.body : '')
+                    }))
+                    : base.care.cards
+            },
+            about: { ...base.about, ...(incoming.about || {}) },
+            contact: {
+                ...base.contact,
+                ...(incoming.contact || {}),
+                businessEmail: String((incoming.contact && incoming.contact.businessEmail) || base.contact.businessEmail || 'bleedlightsanctum@gmail.com'),
+                socials: Array.isArray(incoming.contact && incoming.contact.socials) && incoming.contact.socials.length
+                    ? incoming.contact.socials.map((s, idx) => ({
+                        id: String(s && s.id ? s.id : `social-${idx + 1}`),
+                        label: String(s && s.label ? s.label : 'Social'),
+                        handle: String(s && s.handle ? s.handle : ''),
+                        url: String(s && s.url ? s.url : '#')
+                    }))
+                    : base.contact.socials,
+                supportOptions: Array.isArray(incoming.contact && incoming.contact.supportOptions) && incoming.contact.supportOptions.length
+                    ? incoming.contact.supportOptions.map((opt, idx) => ({
+                        id: String(opt && opt.id ? opt.id : `support-${idx + 1}`),
+                        title: String(opt && opt.title ? opt.title : 'Support'),
+                        description: String(opt && opt.description ? opt.description : ''),
+                        url: String(opt && opt.url ? opt.url : '#'),
+                        buttonText: String(opt && opt.buttonText ? opt.buttonText : 'Support')
+                    }))
+                    : base.contact.supportOptions
+            },
+            checkout: {
+                ...base.checkout,
+                ...(incoming.checkout || {}),
+                paymentOptions: Array.isArray(incoming.checkout && incoming.checkout.paymentOptions) && incoming.checkout.paymentOptions.length
+                    ? incoming.checkout.paymentOptions.map((opt, idx) => ({
+                        id: String(opt && opt.id ? opt.id : `payment-${idx + 1}`),
+                        label: String(opt && opt.label ? opt.label : 'Payment'),
+                        handle: String(opt && opt.handle ? opt.handle : ''),
+                        url: String(opt && opt.url ? opt.url : ''),
+                        instructions: String(opt && opt.instructions ? opt.instructions : ''),
+                        enabled: opt && opt.enabled !== false
+                    }))
+                    : base.checkout.paymentOptions
             }
         };
     }
@@ -562,8 +908,127 @@
         }, []);
     }
 
-    function getDefaultCatalog() {
-        return DEFAULT_ITEMS.map(normaliseItem);
+    function getDefaultSiteContent() {
+        return normaliseSiteContent(DEFAULT_SITE_CONTENT);
+    }
+
+    function getSiteContent() {
+        if (typeof global.localStorage === 'undefined') {
+            return getDefaultSiteContent();
+        }
+
+        const saved = global.localStorage.getItem(SITE_CONTENT_KEY);
+        if (!saved) {
+            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(getDefaultSiteContent()));
+            return getDefaultSiteContent();
+        }
+
+        try {
+            return normaliseSiteContent(JSON.parse(saved));
+        } catch (error) {
+            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(getDefaultSiteContent()));
+            return getDefaultSiteContent();
+        }
+    }
+
+    function saveSiteContent(content) {
+        if (typeof global.localStorage === 'undefined') {
+            return getDefaultSiteContent();
+        }
+
+        const normalised = normaliseSiteContent(content);
+        global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(normalised));
+        if (typeof global.fetch === 'function' && typeof window !== 'undefined') {
+            global.fetch('/api/site-content', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(normalised)
+            }).catch(() => {});
+        }
+        return normalised;
+    }
+
+    function getRequests() {
+        if (typeof global.localStorage === 'undefined') {
+            return [];
+        }
+
+        const saved = global.localStorage.getItem(REQUESTS_KEY);
+        if (!saved) {
+            return [];
+        }
+
+        try {
+            const parsed = JSON.parse(saved);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveRequests(requests) {
+        if (typeof global.localStorage === 'undefined') {
+            return [];
+        }
+
+        const next = Array.isArray(requests) ? requests : [];
+        global.localStorage.setItem(REQUESTS_KEY, JSON.stringify(next));
+        if (typeof global.fetch === 'function' && typeof window !== 'undefined') {
+            global.fetch('/api/requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requests: next })
+            }).catch(() => {});
+        }
+        return next;
+    }
+
+    function addRequest(reqData) {
+        const current = getRequests();
+        const newReq = {
+            id: `request-${Date.now()}`,
+            name: String(reqData.name || 'Anonymous traveler').trim(),
+            email: String(reqData.email || '').trim(),
+            requestType: String(reqData.requestType || 'Custom jewelry request').trim(),
+            districtMood: String(reqData.districtMood || 'General Sanctum').trim(),
+            budget: String(reqData.budget || '').trim(),
+            message: String(reqData.message || '').trim(),
+            attachment: String(reqData.attachment || '').trim(),
+            targetEmail: 'bleedlightsanctum@gmail.com',
+            status: 'unread',
+            createdAt: new Date().toISOString()
+        };
+
+        const updated = [newReq, ...current];
+        saveRequests(updated);
+        return newReq;
+    }
+
+    function getUploads() {
+        if (typeof global.localStorage === 'undefined') {
+            return [];
+        }
+
+        const saved = global.localStorage.getItem('bleedlight-uploads');
+        if (!saved) {
+            return [];
+        }
+
+        try {
+            const parsed = JSON.parse(saved);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function addUpload(uploadItem) {
+        const current = getUploads();
+        const updated = [uploadItem, ...current];
+        if (typeof global.localStorage !== 'undefined') {
+            global.localStorage.setItem('bleedlight-uploads', JSON.stringify(updated));
+        }
+        return updated;
     }
 
     function getDefaultCollections() {
