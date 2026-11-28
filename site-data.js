@@ -1233,6 +1233,10 @@
         return { data: normalised, persisted: true, live: false };
     }
 
+    function getDefaultCatalog() {
+        return DEFAULT_ITEMS.map(normaliseItem);
+    }
+
     function getCatalog() {
         if (typeof global.localStorage === 'undefined') {
             return getDefaultCatalog();
