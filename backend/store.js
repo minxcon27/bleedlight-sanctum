@@ -7,15 +7,18 @@ const {
   getDefaultMaterialsLibrary,
   getDefaultTutorials,
   getDefaultBusinessVideos,
+  getDefaultMediaLibrary,
+  getDefaultSiteSettings,
   getDefaultTheme,
   normaliseCatalog,
   normaliseCollections,
   normaliseDistrict,
   normaliseMaterialLibrary,
   normaliseVideoLibrary,
+  normaliseMediaLibrary,
+  normaliseSiteSettings,
   normaliseTheme,
-  normaliseMaterialList,
-  OWNER_PASSWORD
+  normaliseMaterialList
 } = require('../site-data.js');
 
 const STORAGE_PATH = path.join(__dirname, 'store.json');
@@ -27,6 +30,8 @@ function normaliseOrder(order, index = 0) {
     customerName: String(source.customerName || 'Customer').trim() || 'Customer',
     email: String(source.email || '').trim(),
     address: String(source.address || '').trim(),
+    fulfillmentMethod: String(source.fulfillmentMethod || 'Shipping'),
+    pickupNotes: String(source.pickupNotes || '').trim(),
     paymentMethod: String(source.paymentMethod || 'Credit card'),
     purchaseMethod: String(source.purchaseMethod || 'credit-card'),
     cashAppTag: String(source.cashAppTag || ''),
@@ -49,25 +54,31 @@ const defaultStore = {
   materialsLibrary: getDefaultMaterialsLibrary(),
   tutorials: getDefaultTutorials(),
   businessVideos: getDefaultBusinessVideos(),
+  mediaLibrary: getDefaultMediaLibrary(),
+  siteSettings: getDefaultSiteSettings(),
   theme: getDefaultTheme(),
-  ownerPassword: OWNER_PASSWORD,
+  ownerPassword: '',
   orders: []
 };
 
 function normaliseStore(store) {
   const incoming = store && typeof store === 'object' ? store : {};
-  const catalog = normaliseCatalog(Array.isArray(incoming.catalog) ? incoming.catalog : defaultStore.catalog);
-  const collections = normaliseCollections(Array.isArray(incoming.collections) ? incoming.collections : defaultStore.collections);
+  const catalog = Array.isArray(incoming.catalog) && incoming.catalog.length
+    ? normaliseCatalog(incoming.catalog)
+    : defaultStore.catalog;
+  const collections = normaliseCollections(Array.isArray(incoming.collections) && incoming.collections.length
+    ? incoming.collections
+    : defaultStore.collections);
   const districts = Array.isArray(incoming.districts) && incoming.districts.length
     ? incoming.districts.map((district, index) => normaliseDistrict(district, index))
     : getDefaultDistricts();
   const materialsLibrary = normaliseMaterialLibrary(Array.isArray(incoming.materialsLibrary) ? incoming.materialsLibrary : defaultStore.materialsLibrary);
   const tutorials = normaliseVideoLibrary(Array.isArray(incoming.tutorials) ? incoming.tutorials : defaultStore.tutorials, defaultStore.tutorials);
   const businessVideos = normaliseVideoLibrary(Array.isArray(incoming.businessVideos) ? incoming.businessVideos : defaultStore.businessVideos, defaultStore.businessVideos);
+  const mediaLibrary = normaliseMediaLibrary(Array.isArray(incoming.mediaLibrary) ? incoming.mediaLibrary : defaultStore.mediaLibrary);
+  const siteSettings = normaliseSiteSettings(incoming.siteSettings || defaultStore.siteSettings);
   const theme = normaliseTheme(incoming.theme || defaultStore.theme);
-  const ownerPassword = typeof incoming.ownerPassword === 'string' && incoming.ownerPassword.trim()
-    ? incoming.ownerPassword.trim()
-    : OWNER_PASSWORD;
+  const ownerPassword = String(incoming.ownerPassword || defaultStore.ownerPassword || '').trim();
   const orders = Array.isArray(incoming.orders) ? incoming.orders.map((order, index) => normaliseOrder(order, index)) : [];
 
   return {
@@ -77,6 +88,8 @@ function normaliseStore(store) {
     materialsLibrary,
     tutorials,
     businessVideos,
+    mediaLibrary,
+    siteSettings,
     theme,
     ownerPassword,
     orders

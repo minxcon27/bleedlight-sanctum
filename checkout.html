@@ -62,6 +62,28 @@
                     </label>
 
                     <div class="payment-group">
+                        <h3>Fulfillment</h3>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="fulfillment-method" value="shipping" checked>
+                                <span>Ship to address</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="fulfillment-method" value="local-pickup">
+                                <span>Local pickup</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="payment-detail" data-fulfillment-detail="local-pickup" hidden>
+                        <label>
+                            Pickup request notes
+                            <textarea name="pickup-notes" placeholder="Preferred day/time in Glen Burnie, MD"></textarea>
+                        </label>
+                        <p class="payment-note">Choose local pickup and I will contact you to schedule a handoff window.</p>
+                    </div>
+
+                    <div class="payment-group">
                         <h3>Payment method</h3>
                         <div class="payment-options">
                             <label class="payment-option">
