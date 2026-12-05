@@ -2940,7 +2940,21 @@
         });
     });
 
+    function shouldUseBackendApi() {
+        const explicitApiBase = String(window.BLEEDLIGHT_API_BASE || '').trim();
+        if (explicitApiBase) {
+            return true;
+        }
+
+        const host = String(window.location.hostname || '').toLowerCase();
+        return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+    }
+
     async function syncFromBackend() {
+        if (!shouldUseBackendApi()) {
+            return;
+        }
+
         try {
             const response = await fetch('/api/site-data');
             if (!response.ok) {
@@ -2981,6 +2995,10 @@
     }
 
     async function syncOrdersFromBackend() {
+        if (!shouldUseBackendApi()) {
+            return;
+        }
+
         try {
             const response = await fetch('/api/orders');
             if (!response.ok) {
