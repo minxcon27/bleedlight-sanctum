@@ -893,6 +893,9 @@
             const accent = district.accent || '#d9a63a';
             const tag = district.highlighted ? 'Featured district' : 'District experience';
             const metalProfile = getDistrictMetalProfile(district);
+            const theme = district.theme || {};
+            const sparkleColor = theme.sparkleColor || theme.sparkle || '#f5dca0';
+            const sparkleOpacity = Number(theme.sparkleOpacity) > 0 ? Number(theme.sparkleOpacity) : 0.8;
             const features = Array.isArray(district.features) && district.features.length
                 ? district.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')
                 : '<li>Hand-finished details</li>';
