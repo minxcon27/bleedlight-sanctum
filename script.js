@@ -1194,14 +1194,51 @@
         }
 
         const items = getCatalog();
-        grid.innerHTML = items.map((item) => {
-            const materialOptions = getMaterialOptions(item);
-            const validOptions = materialOptions.filter((option) => option.available);
-            const optionsMarkup = validOptions.length
-                ? validOptions.map((option) => `<option value="${escapeHtml(option.name)}">${escapeHtml(option.name)}</option>`).join("")
-                : '<option value="Classic">Classic</option>';
-            const protectedLabel = item.isProtected ? '<span class="concept-protection">Protected concept</span>' : '';
-            const itemImage = getPrimaryImage(item);
+        const districts = getDistricts();
+        const sectionMap = new Map();
+
+        const districtByItemId = new Map();
+        districts.forEach((district) => {
+            if (!district || !Array.isArray(district.products)) {
+                return;
+            }
+            district.products.forEach((product) => {
+                if (!product || !product.id || districtByItemId.has(String(product.id))) {
+                    return;
+                }
+                districtByItemId.set(String(product.id), district);
+            });
+        });
+
+        items.forEach((item) => {
+            const linkedDistrict = (item && item.districtId)
+                ? districts.find((district) => String(district.id) === String(item.districtId))
+                : districtByItemId.get(String(item && item.id));
+
+            const sectionId = linkedDistrict ? String(linkedDistrict.id || linkedDistrict.name || 'district') : 'uncategorized';
+            const sectionName = linkedDistrict ? String(linkedDistrict.name || 'District') : 'Sanctum Selection';
+            const sectionAccent = linkedDistrict
+                ? String((linkedDistrict.theme && linkedDistrict.theme.accent) || linkedDistrict.accent || '#d9a63a')
+                : '#d9a63a';
+
+            if (!sectionMap.has(sectionId)) {
+                sectionMap.set(sectionId, {
+                    id: sectionId,
+                    name: sectionName,
+                    accent: sectionAccent,
+                    items: []
+                });
+            }
+
+            sectionMap.get(sectionId).items.push(item);
+        });
+
+        const groupedSections = Array.from(sectionMap.values());
+
+        if (!groupedSections.length) {
+            grid.innerHTML = '<p class="empty-state">No products available yet.</p>';
+            return;
+        }
 
         grid.innerHTML = groupedSections.map((section) => `
             <section class="district-shop-section">
