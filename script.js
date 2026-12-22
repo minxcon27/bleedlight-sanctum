@@ -1,9 +1,7 @@
 (function () {
     const body = document.body;
-    const enterButton = document.getElementById("enter-button");
     const title = document.getElementById("title");
     const subtitle = document.getElementById("subtitle");
-    const landing = document.getElementById("landing");
     const sanctum = document.getElementById("sanctum");
     const navToggle = document.querySelector(".nav-toggle");
     const navLinks = document.querySelectorAll(".nav-links a");
@@ -200,6 +198,188 @@
         return 10 * 1024 * 1024;
     }
 
+    function compressHeroImage(file, target, preserveTransparency = false) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            const image = new Image();
+            image.onload = function () {
+                const maxDimension = 1920;
+                const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    alert('This image could not be prepared on this device. Try a smaller image or paste an image URL.');
+                    return;
+                }
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const outputType = preserveTransparency && ['image/png', 'image/webp'].includes(String(file.type || '').toLowerCase())
+                    ? 'image/png'
+                    : 'image/jpeg';
+                target.value = canvas.toDataURL(outputType, 0.84);
+                const isHeroSetting = target.dataset.siteSettingsField === 'homeHeroImage';
+                const preview = isHeroSetting ? document.getElementById('owner-home-hero-preview') : null;
+                if (preview) {
+                    preview.src = target.value;
+                }
+                const status = isHeroSetting ? document.getElementById('home-hero-upload-status') : null;
+                if (status) {
+                    status.textContent = 'Optimized image ready. Save site controls to publish it.';
+                }
+                target.dispatchEvent(new Event('input', { bubbles: true }));
+            };
+            image.onerror = function () {
+                alert('This image format could not be read by the browser. Choose a JPEG, PNG, or WebP image, or paste an image URL.');
+            };
+            image.src = String(reader.result || '');
+        };
+        reader.onerror = function () {
+            alert('The selected image could not be read. Please try again or paste an image URL.');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function getPageEditSelector(element) {
+        const parts = [];
+        let current = element;
+        while (current && current !== document.body) {
+            if (current.id) {
+                parts.unshift(`[id="${current.id}"]`);
+                break;
+            }
+            const tagName = current.tagName.toLowerCase();
+            const siblings = current.parentElement
+                ? Array.from(current.parentElement.children).filter((sibling) => sibling.tagName === current.tagName)
+                : [];
+            const position = siblings.indexOf(current) + 1;
+            parts.unshift(`${tagName}:nth-of-type(${position})`);
+            current = current.parentElement;
+        }
+        return `body[data-page="${body.dataset.page || 'site'}"] > ${parts.join(' > ')}`;
+    }
+
+    function getPageEditableElements() {
+        const excluded = '#owner-panel, script, style, svg, .carousel-pagination, .district-lore-icon';
+        const textElements = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, a, button, span, label, option'))
+            .filter((element) => {
+                if (element.closest(excluded)) return false;
+                if (element.matches('label')) return Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+                return element.children.length === 0 && element.textContent.trim();
+            });
+        const placeholderElements = Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]'))
+            .filter((element) => !element.closest(excluded));
+        const imageElements = Array.from(document.querySelectorAll('img'))
+            .filter((element) => !element.closest(excluded) && !String(element.getAttribute('src') || '').startsWith('data:'));
+        return { textElements, placeholderElements, imageElements };
+    }
+
+    function getEditableText(element) {
+        if (element.matches('label')) {
+            return Array.from(element.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent.trim()).filter(Boolean).join(' ');
+        }
+        return element.textContent.trim();
+    }
+
+    function setEditableText(element, value) {
+        if (element.matches('label')) {
+            const textNode = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+            if (textNode) textNode.textContent = ` ${value} `;
+            return;
+        }
+        element.textContent = value;
+    }
+
+    function renderPageEditFields() {
+        const pageKey = body.dataset.page || 'site';
+        const pageRoutes = [
+            ['home', 'Homepage', 'index.html'],
+            ['about', 'About / The Maker', 'about.html'],
+            ['care', 'Care Guide', 'care.html'],
+            ['checkout', 'Checkout', 'checkout.html'],
+            ['collections', 'Collections', 'collections.html'],
+            ['contact', 'Enter the Circle', 'contact.html'],
+            ['districts', 'Districts', 'districts.html'],
+            ['materials', 'Materials', 'materials.html'],
+            ['shop', 'Shop', 'shop.html'],
+            ['tutorials', 'Tutorials', 'tutorials.html']
+        ];
+        const savedEdits = getSiteSettings().pageEdits?.[pageKey] || {};
+        const { textElements, placeholderElements, imageElements } = getPageEditableElements();
+        const textFields = textElements.map((element) => {
+            const selector = getPageEditSelector(element);
+            const edit = savedEdits[selector] || {};
+            const currentText = edit.text !== undefined ? edit.text : getEditableText(element);
+            const common = `data-page-edit-field="${escapeHtml(selector)}"`;
+            const hrefField = element.matches('a')
+                ? `<label>Link destination<input type="text" inputmode="url" ${common} data-page-edit-property="href" value="${escapeHtml(edit.href !== undefined ? edit.href : element.getAttribute('href') || '')}"></label>`
+                : '';
+            return `<div class="page-edit-row"><label>${escapeHtml(element.tagName.toLowerCase())} text<textarea ${common} data-page-edit-property="text" rows="2">${escapeHtml(currentText)}</textarea></label>${hrefField}</div>`;
+        }).join('');
+        const placeholderFields = placeholderElements.map((element) => {
+            const selector = getPageEditSelector(element);
+            const edit = savedEdits[selector] || {};
+            return `<div class="page-edit-row"><label>Form placeholder<textarea data-page-edit-field="${escapeHtml(selector)}" data-page-edit-property="placeholder" rows="2">${escapeHtml(edit.placeholder !== undefined ? edit.placeholder : element.getAttribute('placeholder') || '')}</textarea></label></div>`;
+        }).join('');
+        const imageFields = imageElements.map((image) => {
+            const selector = getPageEditSelector(image);
+            const edit = savedEdits[selector] || {};
+            const common = `data-page-edit-field="${escapeHtml(selector)}"`;
+            return `<div class="page-edit-row page-image-edit-row"><label>Image URL<input type="text" inputmode="url" ${common} data-page-edit-property="src" value="${escapeHtml(edit.src !== undefined ? edit.src : image.getAttribute('src') || '')}"></label><label>Image description<input type="text" ${common} data-page-edit-property="alt" value="${escapeHtml(edit.alt !== undefined ? edit.alt : image.getAttribute('alt') || '')}"></label><label class="upload-label">Replace image from device<input type="file" accept="image/*" data-upload-field="${escapeHtml(selector)}" data-upload-compress="page-image"></label></div>`;
+        }).join('');
+
+        return `
+            <div class="owner-section owner-tab-panel" data-owner-panel="page-editor">
+                <h4>Page text, links & images</h4>
+                <p class="owner-help-text">Choose a storefront page, then open its Owner Tools to edit the visible text, navigation labels and destinations, or image URLs. Theme controls apply across the whole site; page edits are saved for the selected page.</p>
+                <div class="owner-row page-editor-route-picker">
+                    <label>Page to customize
+                        <select data-page-editor-route>
+                            ${pageRoutes.map(([key, label, href]) => `<option value="${href}" ${pageKey === key ? 'selected' : ''}>${label}</option>`).join('')}
+                        </select>
+                    </label>
+                    <button type="button" class="secondary-button" data-action="open-page-editor-route">Open page editor</button>
+                </div>
+                <details class="page-editor-details">
+                    <summary>Edit ${escapeHtml(pageKey)} page content (${textElements.length + placeholderElements.length} text/link items · ${imageElements.length} images)</summary>
+                    <div class="page-editor-list">${textFields || '<p>No editable text found on this page.</p>'}${placeholderFields}${imageFields || '<p>No static images found on this page.</p>'}</div>
+                    <div class="owner-actions"><button type="button" data-action="save-page-edits">Save page edits</button></div>
+                </details>
+            </div>
+        `;
+    }
+
+    function applyPageEdits() {
+        const pageKey = body.dataset.page || 'site';
+        const edits = getSiteSettings().pageEdits?.[pageKey] || {};
+        Object.entries(edits).forEach(([selector, edit]) => {
+            let element;
+            try {
+                element = document.querySelector(selector);
+            } catch (error) {
+                return;
+            }
+            if (!element || element.closest('#owner-panel')) {
+                return;
+            }
+            if (edit.text !== undefined && !element.matches('img, input, textarea, select')) {
+                setEditableText(element, edit.text);
+            }
+            if (edit.href !== undefined && element.matches('a') && !/^\s*(javascript|data):/i.test(edit.href)) {
+                element.setAttribute('href', edit.href);
+            }
+            if (edit.src !== undefined && element.matches('img') && /^(https?:|\/|\.|data:image\/)/i.test(edit.src)) {
+                element.setAttribute('src', edit.src);
+            }
+            if (edit.alt !== undefined && element.matches('img')) {
+                element.setAttribute('alt', edit.alt);
+            }
+            if (edit.placeholder !== undefined && element.matches('input, textarea')) {
+                element.setAttribute('placeholder', edit.placeholder);
+            }
+        });
+    }
+
     function describeSaveOutcome(result, contextLabel) {
         const context = contextLabel || 'Changes';
         const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -316,6 +496,11 @@
     function applySiteSettings() {
         const settings = getSiteSettings();
 
+        const heroImage = document.querySelector('.home-hero-media img');
+        if (heroImage && settings.homeHeroImage) {
+            heroImage.src = settings.homeHeroImage;
+        }
+
         const subtitle = document.getElementById('subtitle');
         if (subtitle && settings.homeSubtitleText) {
             subtitle.textContent = settings.homeSubtitleText;
@@ -352,6 +537,7 @@
         }
 
         renderFeaturedSeasonalDrop(settings);
+        applyPageEdits();
     }
 
     function applyTheme(theme) {
@@ -378,11 +564,18 @@
         root.style.setProperty('--ambient-sheen-opacity', String(Math.max(0, Math.min(1, Number(rootTheme.ambientSheenOpacity) || 0.45))));
         root.style.setProperty('--sparkle-density', String(Math.max(0, Math.min(2, Number(rootTheme.sparkleDensity) || 1))));
         root.style.setProperty('--motion-speed', String(Number(rootTheme.motionSpeed) || 18) + 's');
+        root.style.setProperty('--heading-font', rootTheme.headingFont || '"Cinzel Decorative", "Cinzel", Georgia, serif');
+        root.style.setProperty('--body-font', rootTheme.bodyFont || '"Manrope", "Segoe UI", sans-serif');
+        root.style.setProperty('--ui-font', rootTheme.bodyFont || '"Manrope", "Segoe UI", sans-serif');
+        root.style.setProperty('--card-radius', `${Math.max(4, Math.min(36, Number(rootTheme.cardRadius) || 20))}px`);
+        root.style.setProperty('--nav-background', rootTheme.navBackground || 'rgba(47, 19, 13, 0.94)');
+        root.style.setProperty('--nav-text', rootTheme.navText || '#fff2d6');
+        root.style.setProperty('--nav-border', rootTheme.navBorder || 'rgba(244, 215, 138, 0.38)');
 
         const brandName = rootTheme.brandName || 'Bleedlight Sanctum';
         document.querySelectorAll('.nav-logo').forEach((element) => {
             element.innerHTML = `
-                <img src="assets/logo.svg" alt="${escapeHtml(brandName)} logo">
+                <img src="${escapeHtml(rootTheme.logoImage || 'assets/logo.svg')}" alt="${escapeHtml(brandName)} logo">
                 <span>${escapeHtml(brandName)}</span>
             `;
         });
@@ -404,6 +597,15 @@
             .replace(/>/g, "&gt;")
             .replace(/\"/g, "&quot;")
             .replace(/'/g, "&#039;");
+    }
+
+    function colorInputValue(value, fallback) {
+        const color = String(value || fallback || '#000000').trim();
+        if (/^#[\da-f]{6}$/i.test(color)) return color;
+        if (/^#[\da-f]{3}$/i.test(color)) return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
+        const rgb = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (rgb) return `#${rgb.slice(1, 4).map((part) => Math.max(0, Math.min(255, Number(part))).toString(16).padStart(2, '0')).join('')}`;
+        return fallback || '#000000';
     }
 
     function hashString(value) {
@@ -436,21 +638,30 @@
                     return;
                 }
 
-                if (file.size > getMaxUploadBytes()) {
-                    alert('That file is too large to store in the current editor workflow. Please keep media under 10MB or host it externally and paste a URL.');
+                const compressMode = this.dataset.uploadCompress || '';
+                const maxFileBytes = compressMode ? 12 * 1024 * 1024 : getMaxUploadBytes();
+                if (file.size > maxFileBytes) {
+                    const maxSizeLabel = compressMode ? '12MB' : '10MB';
+                    alert(`That file is too large to store in the current editor workflow. Please keep media under ${maxSizeLabel} or host it externally and paste a URL.`);
                     this.value = '';
                     return;
                 }
-
-                const reader = new FileReader();
-                reader.onload = function () {
-                    const targetName = this.dataset.uploadTarget;
-                    const scope = this.closest('.owner-item') || this.closest('.owner-collection') || this.closest('.owner-card') || document.body;
-                    const target = scope.querySelector(`[data-district-field="${targetName}"]`) || scope.querySelector(`[data-item-field="${targetName}"]`) || scope.querySelector(`[data-material-field="${targetName}"]`) || scope.querySelector(`[data-collection-field="${targetName}"]`);
-                    if (target) {
-                        target.value = reader.result;
+                const targetName = this.dataset.uploadTarget;
+                const scope = this.closest('.owner-item') || this.closest('.owner-collection') || this.closest('.owner-card') || document.body;
+                const target = scope.querySelector(`[data-district-field="${targetName}"]`) || scope.querySelector(`[data-item-field="${targetName}"]`) || scope.querySelector(`[data-product-field="${targetName}"]`) || scope.querySelector(`[data-material-field="${targetName}"]`) || scope.querySelector(`[data-collection-field="${targetName}"]`);
+                if (!target) return;
+                if (compressMode) {
+                    const fileType = String(file.type || '').toLowerCase();
+                    if (fileType && !fileType.startsWith('image/')) {
+                        alert('Please choose an image file.');
+                        this.value = '';
+                        return;
                     }
-                }.bind(this);
+                    compressHeroImage(file, target, compressMode === 'logo-image');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function () { target.value = reader.result; };
                 reader.readAsDataURL(file);
             };
         });
@@ -462,16 +673,30 @@
                     return;
                 }
 
-                if (file.size > getMaxUploadBytes()) {
-                    alert('That file is too large to store in the current editor workflow. Please keep media under 10MB or host it externally and paste a URL.');
+                const isPageImage = ['page-image', 'logo-image'].includes(this.dataset.uploadCompress);
+                const maxFileBytes = this.dataset.uploadCompress === 'hero-image' || isPageImage ? 12 * 1024 * 1024 : getMaxUploadBytes();
+                if (file.size > maxFileBytes) {
+                    const maxSizeLabel = this.dataset.uploadCompress === 'hero-image' || isPageImage ? '12MB' : '10MB';
+                    alert(`That file is too large to store in the current editor workflow. Please keep media under ${maxSizeLabel} or host it externally and paste a URL.`);
                     this.value = '';
                     return;
                 }
 
                 const targetName = this.dataset.uploadField;
                 const scope = this.closest('.owner-item') || this.closest('.owner-collection') || document.body;
-                const target = scope.querySelector(`[data-video-field="${targetName}"]`) || scope.querySelector(`[data-business-video-field="${targetName}"]`) || scope.querySelector(`[data-theme-field="${targetName}"]`) || scope.querySelector(`[data-media-field="${targetName}"]`) || scope.querySelector(`[data-site-settings-field="${targetName}"]`);
+                const target = scope.querySelector(`[data-video-field="${targetName}"]`) || scope.querySelector(`[data-business-video-field="${targetName}"]`) || scope.querySelector(`[data-theme-field="${targetName}"]`) || scope.querySelector(`[data-media-field="${targetName}"]`) || scope.querySelector(`[data-site-settings-field="${targetName}"]`) || Array.from(document.querySelectorAll('[data-page-edit-field]')).find((field) => field.dataset.pageEditField === targetName);
                 if (!target) {
+                    return;
+                }
+
+                if (['hero-image', 'page-image', 'logo-image'].includes(this.dataset.uploadCompress)) {
+                    const fileType = String(file.type || '').toLowerCase();
+                    if (fileType && !fileType.startsWith('image/')) {
+                        alert('Please choose an image file for the homepage hero.');
+                        this.value = '';
+                        return;
+                    }
+                    compressHeroImage(file, target, this.dataset.uploadCompress === 'logo-image');
                     return;
                 }
 
@@ -621,23 +846,17 @@
     async function isOwnerLoggedIn() {
         try {
             const response = await fetch('/api/auth/status', { cache: 'no-store' });
-            if (!response.ok) return sessionStorage.getItem(ownerStorageKey) === "true";
+            if (!response.ok) return false;
             const payload = await response.json();
-            if (payload && payload.authenticated === true) {
-                setOwnerLoggedIn(true);
-                return true;
-            }
-            return sessionStorage.getItem(ownerStorageKey) === "true";
+            return Boolean(payload && payload.authenticated === true);
         } catch (error) {
-            return sessionStorage.getItem(ownerStorageKey) === "true";
+            return false;
         }
     }
 
     async function loginOwner() {
         const passwordAttempt = window.prompt("Enter owner password");
         if (passwordAttempt === null) return false;
-        const fallbackMatch = passwordAttempt === getOwnerFallbackPassword();
-
         try {
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
@@ -645,20 +864,12 @@
                 body: JSON.stringify({ password: passwordAttempt })
             });
             if (!response.ok) {
-                if (fallbackMatch) {
-                    setOwnerLoggedIn(true);
-                    return true;
-                }
                 alert(response.status === 503 ? "Owner access is not configured on the server." : "Access denied.");
                 return false;
             }
             setOwnerLoggedIn(true);
             return true;
         } catch (error) {
-            if (fallbackMatch) {
-                setOwnerLoggedIn(true);
-                return true;
-            }
             alert("Owner authentication is unavailable.");
             return false;
         }
@@ -750,6 +961,121 @@
         return itemOrCollection.image || 'assets/images/cherry-heart-hero.jpg';
     }
 
+    function bindHomeCarousel(slidesRoot, controlsRoot, label) {
+        if (!slidesRoot || !controlsRoot) {
+            return;
+        }
+
+        const slides = Array.from(slidesRoot.querySelectorAll('[data-carousel-slide]'));
+        if (!slides.length) {
+            controlsRoot.innerHTML = '';
+            return;
+        }
+
+        controlsRoot.innerHTML = `
+            <button type="button" class="carousel-arrow" data-carousel-step="-1" aria-label="Previous ${escapeHtml(label)}">&#8592;</button>
+            <div class="carousel-pagination" aria-label="Choose a ${escapeHtml(label)} slide">
+                ${slides.map((slide, index) => `<button type="button" class="carousel-dot" data-carousel-index="${index}" aria-label="Go to ${escapeHtml(label)} ${index + 1}"${index === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
+            </div>
+            <span class="carousel-status" aria-live="polite">1 of ${slides.length}</span>
+            <button type="button" class="carousel-arrow" data-carousel-step="1" aria-label="Next ${escapeHtml(label)}">&#8594;</button>
+        `;
+
+        let currentIndex = 0;
+        const showSlide = (nextIndex) => {
+            currentIndex = (nextIndex + slides.length) % slides.length;
+            slides.forEach((slide, index) => {
+                const isCurrent = index === currentIndex;
+                slide.hidden = !isCurrent;
+                slide.classList.toggle('is-current', isCurrent);
+                if (isCurrent) {
+                    slide.querySelector('.district-card')?.classList.add('is-revealed');
+                }
+            });
+            controlsRoot.querySelectorAll('[data-carousel-index]').forEach((button, index) => {
+                if (index === currentIndex) {
+                    button.setAttribute('aria-current', 'true');
+                } else {
+                    button.removeAttribute('aria-current');
+                }
+            });
+            const status = controlsRoot.querySelector('.carousel-status');
+            if (status) {
+                status.textContent = `${currentIndex + 1} of ${slides.length}`;
+            }
+        };
+
+        controlsRoot.querySelectorAll('[data-carousel-step]').forEach((button) => {
+            button.addEventListener('click', () => showSlide(currentIndex + Number(button.dataset.carouselStep)));
+        });
+        controlsRoot.querySelectorAll('[data-carousel-index]').forEach((button) => {
+            button.addEventListener('click', () => showSlide(Number(button.dataset.carouselIndex)));
+        });
+        showSlide(0);
+    }
+
+    function getDistrictLoreIcon(district) {
+        const iconNameByDistrict = {
+            'opaline-district': 'prism',
+            'ember-quarter': 'flame',
+            'lucent-vault': 'vault',
+            'nocturne-atelier': 'moon',
+            'verdant-reliquary': 'leaf',
+            'glasswork-crown': 'crown',
+            'celestial-forge': 'orbit',
+            'crimson-archive': 'drop',
+            'astral-coast': 'wave'
+        };
+        const iconName = iconNameByDistrict[district.id] || 'sigil';
+        const iconPaths = {
+            prism: '<path d="M12 2 3.5 8 12 22l8.5-14L12 2Z"/><path d="m3.5 8 17 0M12 2v20M3.5 8 12 13l8.5-5"/>',
+            flame: '<path d="M12 22c5 0 8-3.4 8-8 0-3.3-2-5.8-5.5-9-.1 3-1.6 4.5-3 5.2C11.3 6.7 9 4.5 7 3c.4 4.1-3 6.5-3 11 0 4.6 3.2 8 8 8Z"/><path d="M12 22c-2.1-1.2-3-2.8-3-4.5 0-1.5 1-2.8 2.6-4.2.3 1.5 1 2.1 2 2.8 1.2 1.7.7 4.5-1.6 5.9Z"/>',
+            vault: '<path d="M4 21V7l8-4 8 4v14H4Z"/><path d="M8 21v-9h8v9M12 12v9M7 8h.01M17 8h.01"/>',
+            moon: '<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.7 8.7 0 1 0 20.5 15.5Z"/><path d="m16.5 4 .8 1.7L19 6.5l-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8.8-1.7Z"/>',
+            leaf: '<path d="M20 4C10 3 4 7 4 14a6 6 0 0 0 6 6c7 0 11-7 10-16Z"/><path d="M4 21c3-6 7-9 13-13M10 15l-.5-4M14 12l4 .5"/>',
+            crown: '<path d="m3 8 5 4 4-8 4 8 5-4-2 12H5L3 8Z"/><path d="M6 17h12"/>',
+            orbit: '<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-35 12 12)"/><path d="M18.5 4.5h.01M5 18l-1 2"/>',
+            drop: '<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 16a3 3 0 0 0 3 3"/>',
+            wave: '<path d="M2 9c3-3 5 3 8 0s5 3 8 0 4-1 4-1M2 15c3-3 5 3 8 0s5 3 8 0 4-1 4-1M4 20h16"/>',
+            sigil: '<circle cx="12" cy="12" r="8.5"/><path d="m12 5 2.2 4.8L19 12l-4.8 2.2L12 19l-2.2-4.8L5 12l4.8-2.2L12 5Z"/>'
+        };
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[iconName]}</svg>`;
+    }
+
+    function renderHomeCollectionShowcase() {
+        const showcase = document.getElementById('home-collection-showcase');
+        if (!showcase) {
+            return;
+        }
+
+        const collections = getCollections();
+        if (!collections.length) {
+            showcase.innerHTML = '<p class="empty-state">Collections are being prepared for the Sanctum.</p>';
+            return;
+        }
+
+        showcase.innerHTML = collections.map((collection, index) => {
+            const image = getPrimaryImage(collection);
+            const pieceCount = Array.isArray(collection.items) ? collection.items.length : 0;
+            const district = getDistricts().find((entry) => String(entry.id) === String(collection.districtId));
+            return `
+                <article class="home-carousel-slide collection-slide" data-carousel-slide${index ? ' hidden' : ''}>
+                    <a class="home-collection-card" href="collections.html?collection=${encodeURIComponent(collection.id)}" style="--collection-accent:${escapeHtml(collection.accent || '#d9a63a')}">
+                        <div class="home-collection-image"><img src="${escapeHtml(image)}" alt="${escapeHtml(collection.name)} collection" loading="lazy"></div>
+                        <div class="home-collection-copy">
+                            <span class="home-collection-kicker">${escapeHtml(district ? district.name : 'Sanctum collection')}</span>
+                            <h4>${escapeHtml(collection.name)}</h4>
+                            <p>${escapeHtml(collection.description || 'A curated collection of sacred pieces.')}</p>
+                            <span class="home-collection-link">Explore collection <span aria-hidden="true">↗</span></span>
+                            <span class="home-collection-count">${pieceCount} ${pieceCount === 1 ? 'piece' : 'pieces'}</span>
+                        </div>
+                    </a>
+                </article>
+            `;
+        }).join('');
+        bindHomeCarousel(showcase, document.getElementById('collection-carousel-controls'), 'collection');
+    }
+
     function renderCollectionsPage() {
         const grid = document.querySelector("#collection-grid[data-catalog='collections']");
         const detail = document.getElementById("collection-detail");
@@ -791,7 +1117,9 @@
         });
 
         if (collections.length && detail) {
-            openCollectionDetail(collections[0].id);
+            const requestedId = new URLSearchParams(window.location.search).get('collection');
+            const selectedCollection = collections.find((entry) => String(entry.id) === String(requestedId)) || collections[0];
+            openCollectionDetail(selectedCollection.id);
         }
     }
 
@@ -812,8 +1140,8 @@
             const materials = Array.isArray(item.materials) ? item.materials.filter((entry) => entry && entry.available !== false) : [];
             const materialOptions = materials.length ? materials.map((material) => `${escapeHtml(material.name)}`).join(', ') : 'Classic';
             const oneOfOneLabel = item.isOneOfOne ? '<span class="one-of-one-badge">1 of 1</span>' : '';
-            const archiveLabel = isItemSoldOut(item)
-                ? `<span class="archive-badge">${escapeHtml(item.archiveLabel || 'Sanctum Archive')}</span>`
+            const archiveLabel = isItemSoldOut(item) && item.archiveLabel
+                ? `<span class="archive-badge">${escapeHtml(item.archiveLabel)}</span>`
                 : '';
             const commissionAction = isItemSoldOut(item) && item.commissionEnabled !== false
                 ? `<button type="button" class="secondary-button commission-request-button" data-commission-item="${escapeHtml(item.id)}">Request a similar commission</button>`
@@ -888,8 +1216,9 @@
             return;
         }
 
-        const districts = getDistricts();
-        districtContainer.innerHTML = districts.map((district) => {
+        const districts = getDistricts().filter((district) => district.active);
+        const isHomePage = document.body.dataset.page === 'home';
+        districtContainer.innerHTML = districts.map((district, index) => {
             const accent = district.accent || '#d9a63a';
             const tag = district.highlighted ? 'Featured district' : 'District experience';
             const metalProfile = getDistrictMetalProfile(district);
@@ -899,11 +1228,11 @@
             const features = Array.isArray(district.features) && district.features.length
                 ? district.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')
                 : '<li>Hand-finished details</li>';
-
-            return `
-                <article class="district-card ${district.highlighted ? 'is-featured' : ''}" style="border-top: 4px solid ${escapeHtml(accent)}; --district-sparkle-color: ${escapeHtml(sparkleColor)}; --district-sparkle-opacity: ${sparkleOpacity}; --district-metal:${escapeHtml(metalProfile.gradient)};">
+            const cardMarkup = `
+                <article class="district-card ${district.highlighted ? 'is-featured' : ''}${isHomePage ? ' is-revealed' : ''}" style="border-top: 4px solid ${escapeHtml(accent)}; --district-sparkle-color: ${escapeHtml(sparkleColor)}; --district-sparkle-opacity: ${sparkleOpacity}; --district-metal:${escapeHtml(metalProfile.gradient)};">
                     <div class="district-card-image">
                         <img src="${escapeHtml(district.featuredImage || district.image || 'assets/images/cherry-heart-hero.jpg')}" alt="${escapeHtml(district.name)} district preview">
+                        <span class="district-lore-icon" title="${escapeHtml(district.name)} lore sigil">${getDistrictLoreIcon(district)}</span>
                     </div>
                     <div class="district-card-body">
                         <span class="district-tag" style="border-color: ${escapeHtml(accent)}; color: ${escapeHtml(accent)};">${escapeHtml(tag)}</span>
@@ -913,18 +1242,21 @@
                         <p class="district-alloy-note">Alloy blend: ${escapeHtml(metalProfile.blend)}</p>
                         <p>${escapeHtml(district.description || 'A curated district for the Sanctum.')}</p>
                         <ul class="district-features">${features}</ul>
-                        <button type="button" class="district-enter-button" data-district-id="${escapeHtml(district.id)}">Enter district</button>
+                        <a class="district-enter-button" href="districts.html?id=${encodeURIComponent(district.id)}">Enter ${escapeHtml(district.name)}</a>
                     </div>
                 </article>
             `;
-        }).join('');
+            return isHomePage
+                ? `<div class="home-carousel-slide" data-carousel-slide${index ? ' hidden' : ''}>${cardMarkup}</div>`
+                : cardMarkup;
+        }).join('') || '<p class="empty-state">No districts are currently available.</p>';
 
-        districtContainer.querySelectorAll('[data-district-id]').forEach((button) => {
-            button.addEventListener('click', function () {
-                setSelectedDistrictId(button.dataset.districtId);
-                window.location.href = 'districts.html';
-            });
-        });
+        if (isHomePage) {
+            districtContainer.classList.add('home-carousel-track');
+            bindHomeCarousel(districtContainer, document.getElementById('district-carousel-controls'), 'district');
+        } else {
+            districtContainer.classList.remove('home-carousel-track');
+        }
     }
 
     function getSelectedDistrictId() {
@@ -965,17 +1297,39 @@
             return;
         }
 
-        const district = getDistrictById(getSelectedDistrictId()) || getDistricts()[0];
-        if (!district) {
-            container.innerHTML = '<p class="empty-state">No districts are available yet.</p>';
+        const districtId = new URLSearchParams(window.location.search).get('id');
+        const directory = document.getElementById('district-showcase');
+        const header = document.querySelector('.district-header');
+        if (!districtId) {
+            if (directory) directory.hidden = false;
+            if (header) header.hidden = false;
+            container.innerHTML = '';
+            document.body.classList.remove('in-district');
+            renderDistrictShowcase();
+            document.querySelectorAll('#district-showcase .district-card').forEach((card) => card.classList.add('is-revealed'));
             return;
         }
+        const district = getDistricts().find((entry) => entry.active && String(entry.id) === districtId);
+        if (!district) {
+            if (directory) directory.hidden = true;
+            if (header) header.hidden = true;
+            document.body.classList.remove('in-district');
+            container.innerHTML = '<p class="empty-state">This district is unavailable or could not be found. <a href="districts.html">Explore the district directory</a>.</p>';
+            return;
+        }
+        if (directory) directory.hidden = true;
+        if (header) header.hidden = true;
+        setSelectedDistrictId(district.id);
 
         const theme = district.theme || {};
         const catalog = getCatalog();
-        const districtProducts = (Array.isArray(district.products) && district.products.length)
-            ? district.products
-            : catalog.slice(0, 3);
+        const districtProducts = catalog.filter((item) => String(item.districtId || '') === String(district.id));
+        const signatureProducts = (district.signatureProductIds || []).map((id) => catalog.find((item) => String(item.id) === String(id))).filter(Boolean);
+        document.body.style.setProperty('--district-page-start', theme.backgroundStart || '#0d1017');
+        document.body.style.setProperty('--district-page-mid', theme.backgroundMid || '#1a1a2a');
+        document.body.style.setProperty('--district-page-end', theme.backgroundEnd || '#43304f');
+        document.body.style.setProperty('--district-page-accent', theme.accent || district.accent || '#d7b6ff');
+        document.body.classList.add('in-district');
         const sparkleColor = theme.sparkleColor || theme.sparkle || '#f5dca0';
         const sparkleOpacity = Number(theme.sparkleOpacity) > 0 ? Number(theme.sparkleOpacity) : 0.8;
         const metalProfile = getDistrictMetalProfile(district);
@@ -1021,7 +1375,7 @@
                     <p class="district-intro">${escapeHtml(district.tagline || 'A sanctuary of craft')}</p>
                     <p class="district-metal-banner"><strong>${escapeHtml(metalProfile.title)}</strong><span>${escapeHtml(metalProfile.blend)}</span></p>
                     <div class="district-hero-actions">
-                        <a href="index.html" class="secondary-button">Return to Sanctum</a>
+                        <a href="districts.html" class="secondary-button">Explore all districts</a>
                         <a href="#district-products" class="primary-button-link">Browse pieces</a>
                     </div>
                 </div>
@@ -1032,6 +1386,7 @@
                     <h2>${escapeHtml(district.name)}</h2>
                     <p class="district-description">${escapeHtml(district.description || 'A curated district experience for the Sanctum.')}</p>
                     <p>${escapeHtml(district.lore || district.description || 'Lore will be added here in owner tools.')}</p>
+                    ${district.extendedLore ? `<details class="district-unseal"><summary>Unseal Lore <span aria-hidden="true">↗</span></summary><p>${escapeHtml(district.extendedLore)}</p></details>` : ''}
                 </div>
                 <div class="district-feature-list shell-panel">
                     <h3>District traits</h3>
@@ -1040,13 +1395,18 @@
                     </ul>
                 </div>
             </section>
+            <section class="district-signatures shell-panel" aria-labelledby="district-signatures-title">
+                <p class="eyebrow">A collector’s selection</p>
+                <h2 id="district-signatures-title">Signature pieces</h2>
+                ${signatureProducts.length ? `<div class="district-signature-grid">${signatureProducts.map((item) => `<a class="district-signature-card" href="product.html?id=${encodeURIComponent(item.id)}"><img src="${escapeHtml(getPrimaryImage(item))}" alt="${escapeHtml(item.name)}"><span><strong>${escapeHtml(item.name)}</strong><small>${formatPrice(item.price)} · Explore piece ↗</small></span></a>`).join('')}</div>` : ''}
+            </section>
             <section id="district-products" class="district-products shell-panel">
                 <div class="district-products-header">
                     <div>
                         <p class="eyebrow">Associated pieces</p>
                         <h3>Jewelry from ${escapeHtml(district.name)}</h3>
                     </div>
-                    <a href="index.html" class="secondary-button">District directory</a>
+                    <a href="districts.html" class="secondary-button">District directory</a>
                 </div>
                 <div class="district-product-grid">${listMarkup || '<p class="empty-state">No products have been assigned to this district yet.</p>'}</div>
             </section>
@@ -1066,6 +1426,7 @@
                 addToCart(button.dataset.itemId, materialChoice);
             });
         });
+        container.querySelectorAll('.district-story, .district-products, .district-product-card').forEach((element) => element.classList.add('is-revealed'));
     }
 
     function renderProductPage() {
@@ -1565,6 +1926,7 @@
         const businessVideos = getBusinessVideos();
         const mediaLibrary = getMediaLibrary();
         const siteSettings = getSiteSettings();
+        const pageEditorMarkup = renderPageEditFields();
 
         const salesSummary = orders.reduce((summary, order) => {
             const total = Number(order && order.total) || 0;
@@ -1610,6 +1972,7 @@
                 <button type="button" class="owner-tab-button" data-owner-tab="orders">Orders</button>
                 <button type="button" class="owner-tab-button" data-owner-tab="sales">Sales</button>
                 <button type="button" class="owner-tab-button" data-owner-tab="theme">Theme</button>
+                <button type="button" class="owner-tab-button" data-owner-tab="page-editor">Page editor</button>
                 <button type="button" class="owner-tab-button" data-owner-tab="materials">Materials</button>
                 <button type="button" class="owner-tab-button" data-owner-tab="site">Site</button>
                 <button type="button" class="owner-tab-button" data-owner-tab="access">Access</button>
@@ -1635,6 +1998,14 @@
                                     Collection description
                                     <textarea data-collection-field="description">${escapeHtml(collection.description)}</textarea>
                                 </label>
+                                <label>
+                                    Collection image URL
+                                    <input type="text" data-collection-field="image" value="${escapeHtml(collection.image || '')}">
+                                </label>
+                                <label class="upload-label">
+                                    Upload collection image
+                                    <input type="file" accept="image/*" data-upload-target="image" data-upload-compress="product-image">
+                                </label>
                                 <p class="owner-meta-note">Products in this collection: ${Array.isArray(collection.items) ? collection.items.length : 0}</p>
                                 <div class="owner-actions compact">
                                     <button type="button" class="secondary-button" data-action="remove-collection" data-collection-id="${escapeHtml(collection.id)}">Remove collection</button>
@@ -1650,12 +2021,17 @@
 
                 <div class="owner-section owner-tab-panel" data-owner-panel="products">
                     <h4>Products</h4>
-                    <div class="owner-list">
-                        ${collections.map((collection) => `
-                            <div class="owner-collection" data-product-collection-group="${escapeHtml(collection.id)}">
-                                <h5>${escapeHtml(collection.name)}</h5>
-                                ${(Array.isArray(collection.items) ? collection.items : []).map((item) => `
-                                    <div class="owner-item" data-product-collection-id="${escapeHtml(collection.id)}" data-product-id="${escapeHtml(item.id)}">
+                    <p class="owner-meta-note">Create one product once, then place it in collections, a district, the standalone shop, or on sale. One product can belong to multiple placements.</p>
+                    <div class="owner-list product-owner-list">
+                        ${(() => {
+                            const catalog = getCatalog();
+                            const uniqueCatalog = catalog.filter((item, index, list) => list.findIndex((candidate) => String(candidate.id) === String(item.id)) === index);
+                            return uniqueCatalog.map((item) => {
+                                const collectionIds = getCollections()
+                                    .filter((collection) => (Array.isArray(collection.items) ? collection.items : []).some((entry) => String(entry.id) === String(item.id)))
+                                    .map((collection) => String(collection.id));
+                                return `
+                                    <div class="owner-item product-owner-card" data-product-id="${escapeHtml(item.id)}">
                                         <div class="owner-row">
                                             <label>
                                                 Product name
@@ -1666,8 +2042,23 @@
                                                 <input data-product-field="id" value="${escapeHtml(item.id)}" type="text">
                                             </label>
                                             <label>
-                                                Price
-                                                <input data-product-field="price" value="${escapeHtml(item.price)}" type="number" min="0" step="1">
+                                                Regular price
+                                                <input data-product-field="price" value="${escapeHtml(item.price)}" type="number" min="0" step="0.01">
+                                            </label>
+                                        </div>
+                                        <div class="owner-row">
+                                            <label>
+                                                Category / collection group
+                                                <select data-product-field="category">
+                                                    ${['Earrings','Necklaces','Rings','Bracelets','Anklets','Hair Jewelry','Accessories','Sets','Other'].map((category) => `<option value="${escapeHtml(category)}" ${String(item.category || 'Other') === category ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}
+                                                </select>
+                                            </label>
+                                            <label>
+                                                District
+                                                <select data-product-field="districtId">
+                                                    <option value="" ${!item.districtId ? 'selected' : ''}>No district</option>
+                                                    ${getDistricts().map((district) => `<option value="${escapeHtml(district.id)}" ${String(item.districtId || '') === String(district.id) ? 'selected' : ''}>${escapeHtml(district.name)}</option>`).join('')}
+                                                </select>
                                             </label>
                                         </div>
                                         <label>
@@ -1676,12 +2067,33 @@
                                         </label>
                                         <label class="upload-label">
                                             Upload product image
-                                            <input type="file" accept="image/*" capture="environment" data-upload-target="image">
+                                            <input type="file" accept="image/*" data-upload-target="image" data-upload-compress="collection-image">
                                         </label>
                                         <label>
                                             Description
                                             <textarea data-product-field="description">${escapeHtml(item.description)}</textarea>
                                         </label>
+                                        <fieldset class="owner-product-collections">
+                                            <legend>Themed collections</legend>
+                                            ${getCollections().map((collection) => `
+                                                <label class="checkbox-row">
+                                                    <input type="checkbox" data-product-collection-id="${escapeHtml(collection.id)}" ${collectionIds.includes(String(collection.id)) ? 'checked' : ''}>
+                                                    ${escapeHtml(collection.name)}
+                                                </label>
+                                            `).join('')}
+                                        </fieldset>
+                                        <div class="owner-row product-status-row">
+                                            <label class="checkbox-row">
+                                                <input type="checkbox" data-product-field="standalone" ${item.standalone ? 'checked' : ''}>
+                                                Standalone item
+                                            </label>
+                                            <label class="checkbox-row">
+                                            </label>
+                                            <label>
+                                                Sale price
+                                                <input data-product-field="salePrice" value="${escapeHtml(item.salePrice || '')}" type="number" min="0" step="0.01" placeholder="Optional">
+                                            </label>
+                                        </div>
                                         <div class="material-editor">
                                             <div class="material-list-editor">
                                                 ${(Array.isArray(item.materials) && item.materials.length ? item.materials : [{ name: 'Classic', available: true, stock: 999 }]).map((material, materialIndex) => materialEditorRow(material, materialIndex)).join('')}
@@ -1689,23 +2101,22 @@
                                             <button type="button" class="secondary-button small-button" data-action="add-material-to-item">Add material</button>
                                         </div>
                                         <div class="owner-actions compact">
-                                            <button type="button" class="secondary-button small-button" data-action="remove-item" data-collection-id="${escapeHtml(collection.id)}" data-item-id="${escapeHtml(item.id)}">Remove product</button>
+                                            <button type="button" class="secondary-button small-button" data-action="remove-product" data-product-id="${escapeHtml(item.id)}">Remove product</button>
                                         </div>
                                     </div>
-                                `).join('') || '<p class="empty-state">No products in this collection yet.</p>'}
-                                <div class="owner-actions compact">
-                                    <button type="button" class="secondary-button" data-action="add-item-to-collection" data-collection-id="${escapeHtml(collection.id)}">Add product to ${escapeHtml(collection.name)}</button>
-                                </div>
-                            </div>
-                        `).join('')}
+                                `;
+                            }).join('') || '<p class="empty-state">No products added yet.</p>';
+                        })()}
                     </div>
                     <div class="owner-actions">
+                        <button type="button" class="secondary-button" data-action="add-product">Add product</button>
                         <button type="button" data-action="save-products">Save products</button>
                     </div>
                 </div>
 
                 <div class="owner-section owner-tab-panel" data-owner-panel="districts">
                     <h4>District storefronts</h4>
+                    <p class="owner-meta-note">Choose which districts are active and which have featured styling, then save your changes. Inactive districts are hidden from the district directory and cannot be opened directly.</p>
                     <div class="owner-list">
                         ${districts.map((district, index) => `
                             <div class="owner-item" data-district-index="${index}">
@@ -1727,6 +2138,10 @@
                                     Featured image URL
                                     <input type="text" data-district-field="featuredImage" value="${escapeHtml(district.featuredImage || '')}">
                                 </label>
+                                <label class="upload-label">
+                                    Upload district image
+                                    <input type="file" accept="image/*" data-upload-target="featuredImage" data-upload-compress="district-image">
+                                </label>
                                 <label>
                                     Intro / description
                                     <textarea data-district-field="description">${escapeHtml(district.description || '')}</textarea>
@@ -1735,6 +2150,15 @@
                                     District lore
                                     <textarea data-district-field="lore">${escapeHtml(district.lore || '')}</textarea>
                                 </label>
+                                <label>
+                                    Extra lore (revealed by Unseal Lore)
+                                    <textarea data-district-field="extendedLore">${escapeHtml(district.extendedLore || '')}</textarea>
+                                </label>
+                                <fieldset class="owner-product-collections">
+                                    <legend>Signature pieces</legend>
+                                    <p class="owner-meta-note">Choose products to feature below the lore. Leave unchecked to keep this section empty.</p>
+                                    ${getCatalog().map((item) => `<label class="checkbox-row"><input type="checkbox" data-signature-product-id="${escapeHtml(item.id)}" ${(district.signatureProductIds || []).includes(String(item.id)) ? 'checked' : ''}> ${escapeHtml(item.name)}</label>`).join('') || '<p class="owner-meta-note">Add products before selecting signature pieces.</p>'}
+                                </fieldset>
                                 <label>
                                     District traits (one per line)
                                     <textarea data-district-field="features">${escapeHtml(Array.isArray(district.features) ? district.features.join('\n') : '')}</textarea>
@@ -1757,14 +2181,17 @@
                                         <input type="color" data-district-field="backgroundEnd" value="${escapeHtml((district.theme && district.theme.backgroundEnd) || '#43304f')}">
                                     </label>
                                 </div>
-                                <label class="checkbox-row">
-                                    <input type="checkbox" data-district-field="highlighted" ${district.highlighted ? 'checked' : ''}>
-                                    Show as featured district
-                                </label>
-                                <label class="checkbox-row">
-                                    <input type="checkbox" data-district-field="active" ${district.active ? 'checked' : ''}>
-                                    Active district landing view
-                                </label>
+                                <fieldset class="owner-product-collections">
+                                    <legend>District visibility and highlight</legend>
+                                    <label class="checkbox-row">
+                                        <input type="checkbox" data-district-field="active" ${district.active ? 'checked' : ''}>
+                                        Active district (visible and available in storefront)
+                                    </label>
+                                    <label class="checkbox-row">
+                                        <input type="checkbox" data-district-field="highlighted" ${district.highlighted ? 'checked' : ''}>
+                                        Highlight district (featured styling when active)
+                                    </label>
+                                </fieldset>
                                 <div class="owner-actions compact">
                                     <button type="button" class="secondary-button small-button" data-action="remove-district" data-district-id="${escapeHtml(district.id)}">Remove district</button>
                                 </div>
@@ -1856,7 +2283,7 @@
                         </label>
                         <label>
                             Sparkle color (ambient particles)
-                            <input type="color" data-theme-field="sparkle" value="${escapeHtml(theme.sparkle || '#ffc966')}">
+                            <input type="color" data-theme-field="sparkle" value="${colorInputValue(theme.sparkle, '#ffdd9b')}">
                         </label>
                         <label>
                             Control border (inputs and chips)
@@ -1876,19 +2303,59 @@
                         </label>
                         <label>
                             Muted text (supporting copy)
-                            <input type="color" data-theme-field="mutedText" value="${escapeHtml(theme.mutedText || 'rgba(243, 226, 195, 0.82)')}">
+                            <input type="color" data-theme-field="mutedText" value="${colorInputValue(theme.mutedText, '#f3e2c3')}">
                         </label>
                         <label>
                             Border tone (cards and dividers)
-                            <input type="color" data-theme-field="borderColor" value="${escapeHtml(theme.borderColor || 'rgba(255, 130, 160, 0.42)')}">
+                            <input type="color" data-theme-field="borderColor" value="${colorInputValue(theme.borderColor, '#ff82a0')}">
                         </label>
                         <label>
                             Panel border (shell panels)
-                            <input type="color" data-theme-field="panelBorder" value="${escapeHtml(theme.panelBorder || 'rgba(255, 172, 92, 0.36)')}">
+                            <input type="color" data-theme-field="panelBorder" value="${colorInputValue(theme.panelBorder, '#ffac5c')}">
+                        </label>
+                        <label>
+                            Header background
+                            <input type="color" data-theme-field="navBackground" value="${colorInputValue(theme.navBackground, '#2f130d')}">
+                        </label>
+                        <label>
+                            Header text
+                            <input type="color" data-theme-field="navText" value="${colorInputValue(theme.navText, '#fff2d6')}">
+                        </label>
+                        <label>
+                            Header border
+                            <input type="color" data-theme-field="navBorder" value="${colorInputValue(theme.navBorder, '#f4d78a')}">
                         </label>
                         <label class="full-width">
                             Brand name
                             <input type="text" data-theme-field="brandName" value="${escapeHtml(theme.brandName || 'Bleedlight Sanctum')}">
+                        </label>
+                        <label>
+                            Heading font
+                            <select data-theme-field="headingFont">
+                                <option value='"Cinzel Decorative", "Cinzel", Georgia, serif' ${String(theme.headingFont || '').includes('Cinzel Decorative') ? 'selected' : ''}>Cinzel Decorative</option>
+                                <option value='"Cormorant Garamond", Georgia, serif' ${String(theme.headingFont || '').includes('Cormorant') ? 'selected' : ''}>Cormorant Garamond</option>
+                                <option value='Georgia, serif' ${String(theme.headingFont || '').startsWith('Georgia') ? 'selected' : ''}>Georgia</option>
+                            </select>
+                        </label>
+                        <label>
+                            Body font
+                            <select data-theme-field="bodyFont">
+                                <option value='"Manrope", "Segoe UI", sans-serif' ${String(theme.bodyFont || '').includes('Manrope') ? 'selected' : ''}>Manrope</option>
+                                <option value='"Cormorant Garamond", Georgia, serif' ${String(theme.bodyFont || '').includes('Cormorant') ? 'selected' : ''}>Cormorant Garamond</option>
+                                <option value='Arial, sans-serif' ${String(theme.bodyFont || '').startsWith('Arial') ? 'selected' : ''}>Arial</option>
+                            </select>
+                        </label>
+                        <label class="full-width">
+                            Card corner radius
+                            <input type="range" min="4" max="36" step="1" data-theme-field="cardRadius" value="${Number(theme.cardRadius) || 20}">
+                        </label>
+                        <label class="full-width">
+                            Header logo image URL
+                            <input type="text" inputmode="url" autocomplete="url" placeholder="Paste an image URL or upload from your device" data-theme-field="logoImage" value="${escapeHtml(theme.logoImage || 'assets/logo.svg')}">
+                        </label>
+                        <label class="upload-label full-width">
+                            Upload header logo from device
+                            <input type="file" accept="image/*" data-upload-field="logoImage" data-upload-compress="logo-image">
                         </label>
                         <label class="full-width">
                             Motion speed (sec)
@@ -1924,6 +2391,8 @@
                     </div>
                 </div>
 
+                ${pageEditorMarkup}
+
                 <div class="owner-section owner-tab-panel" data-owner-panel="materials">
                     <h4>Materials & media</h4>
                     <div class="owner-list">
@@ -1951,7 +2420,7 @@
                                 </label>
                                 <label class="upload-label">
                                     Upload media from phone
-                                    <input type="file" accept="video/*,audio/*" capture="environment" data-upload-field="url" data-upload-mode="dataurl">
+                                    <input type="file" accept="video/*,audio/*" data-upload-field="url" data-upload-mode="dataurl">
                                 </label>
                                 <label>
                                     Description
@@ -2031,7 +2500,7 @@
                                 </label>
                                 <label class="upload-label">
                                     Upload video or audio from phone
-                                    <input type="file" accept="video/*,audio/*" capture="environment" data-upload-field="url" data-upload-mode="dataurl">
+                                    <input type="file" accept="video/*,audio/*" data-upload-field="url" data-upload-mode="dataurl">
                                 </label>
                                 <label>
                                     Description
@@ -2077,7 +2546,7 @@
                                 </label>
                                 <label class="upload-label">
                                     Upload video or audio from phone
-                                    <input type="file" accept="video/*,audio/*" capture="environment" data-upload-field="url" data-upload-mode="dataurl">
+                                    <input type="file" accept="video/*,audio/*" data-upload-field="url" data-upload-mode="dataurl">
                                 </label>
                                 <label>
                                     Description
@@ -2132,7 +2601,7 @@
                     </label>
                     <label class="upload-label">
                         Upload seasonal media from phone
-                        <input type="file" accept="video/*,audio/*,image/*" capture="environment" data-upload-field="featuredSeasonalDropMediaUrl" data-upload-mode="dataurl">
+                        <input type="file" accept="video/*,audio/*,image/*" data-upload-field="featuredSeasonalDropMediaUrl" data-upload-mode="dataurl">
                     </label>
                     <label>
                         Seasonal fallback image URL
@@ -2145,6 +2614,16 @@
                             ${getCatalog().map((item) => `<option value="${escapeHtml(item.id)}" ${String(siteSettings.featuredSeasonalDropProductId || '') === String(item.id) ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}
                         </select>
                     </label>
+                    <label class="full-width">
+                        Homepage hero image URL
+                        <input type="text" inputmode="url" autocomplete="url" placeholder="Paste an image URL or upload from your device" data-site-settings-field="homeHeroImage" value="${escapeHtml(siteSettings.homeHeroImage || 'assets/images/cherry-heart-hero.jpg')}">
+                    </label>
+                    <label class="upload-label full-width">
+                        Upload homepage hero image from device
+                        <input type="file" accept="image/*" data-upload-field="homeHeroImage" data-upload-compress="hero-image">
+                    </label>
+                    <p class="owner-help-text" id="home-hero-upload-status" aria-live="polite">Phone camera photos and images are resized in your browser before saving. For best compatibility, choose JPEG, PNG, or WebP; larger files can be hosted and added by URL.</p>
+                    <img class="owner-hero-image-preview" id="owner-home-hero-preview" src="${escapeHtml(siteSettings.homeHeroImage || 'assets/images/cherry-heart-hero.jpg')}" alt="Current homepage hero background preview">
                     <label>
                         Home subtitle text
                         <input type="text" data-site-settings-field="homeSubtitleText" value="${escapeHtml(siteSettings.homeSubtitleText || '')}">
@@ -2258,12 +2737,110 @@
         });
 
         attachMediaUploadHandlers();
+        const heroImageField = panel.querySelector('[data-site-settings-field="homeHeroImage"]');
+        heroImageField?.addEventListener('input', function () {
+            const preview = panel.querySelector('#owner-home-hero-preview');
+            if (preview && heroImageField.value.trim()) {
+                preview.src = heroImageField.value.trim();
+            }
+        });
+        panel.querySelectorAll('[data-page-edit-field]').forEach((field) => {
+            field.addEventListener('input', function () {
+                const selector = field.dataset.pageEditField;
+                const property = field.dataset.pageEditProperty;
+                const targetElement = document.querySelector(selector);
+                if (!targetElement) return;
+                if (property === 'text') setEditableText(targetElement, field.value);
+                if (property === 'href' && targetElement.matches('a') && !/^\s*(javascript|data):/i.test(field.value)) targetElement.setAttribute('href', field.value);
+                if (property === 'src' && targetElement.matches('img') && /^(https?:|\/|\.|data:image\/)/i.test(field.value)) targetElement.setAttribute('src', field.value);
+                if (property === 'alt' && targetElement.matches('img')) targetElement.setAttribute('alt', field.value);
+                if (property === 'placeholder' && targetElement.matches('input, textarea')) targetElement.setAttribute('placeholder', field.value);
+            });
+        });
+        const logoImageField = panel.querySelector('[data-theme-field="logoImage"]');
+        logoImageField?.addEventListener('input', function () {
+            panel.querySelectorAll('.nav-logo img').forEach((image) => {
+                if (logoImageField.value.trim()) image.src = logoImageField.value.trim();
+            });
+        });
         attachOwnerFieldInfo(panel);
 
         panel.querySelectorAll("button[data-action]").forEach((button) => {
             button.addEventListener("click", async function (event) {
                 const target = event.currentTarget;
                 const action = target.dataset.action;
+
+                if (action === "open-page-editor-route") {
+                    const route = panel.querySelector('[data-page-editor-route]')?.value || 'index.html';
+                    if (/^(index|about|care|checkout|collections|contact|districts|materials|shop|tutorials)\.html$/.test(route)) {
+                        window.location.href = route;
+                    }
+                    return;
+                }
+
+                if (action === "save-theme") {
+                    const nextTheme = getTheme();
+                    panel.querySelectorAll('[data-theme-field]').forEach((field) => {
+                        const key = field.dataset.themeField;
+                        if (field.type === 'checkbox') nextTheme[key] = field.checked;
+                        else if (field.type === 'range' || field.type === 'number') nextTheme[key] = Number(field.value);
+                        else nextTheme[key] = field.value.trim();
+                    });
+                    try {
+                        const result = await saveTheme(nextTheme);
+                        reportSaveOutcome(result, 'Theme');
+                        if (result && result.persisted) applyTheme(result.data || nextTheme);
+                    } catch (error) {
+                        reportSaveOutcome({ persisted: false, live: false }, 'Theme');
+                    }
+                    return;
+                }
+
+                if (action === "save-page-edits") {
+                    const nextSettings = getSiteSettings();
+                    const pageKey = body.dataset.page || 'site';
+                    const pageEdits = { ...(nextSettings.pageEdits || {}) };
+                    const edits = {};
+                    panel.querySelectorAll('[data-page-edit-field]').forEach((field) => {
+                        const selector = field.dataset.pageEditField;
+                        const property = field.dataset.pageEditProperty;
+                        edits[selector] = { ...(edits[selector] || {}), [property]: field.value };
+                    });
+                    pageEdits[pageKey] = edits;
+                    nextSettings.pageEdits = pageEdits;
+                    try {
+                        const result = await saveSiteSettings(nextSettings);
+                        reportSaveOutcome(result, 'Page edits');
+                        if (result && result.persisted) applyPageEdits();
+                    } catch (error) {
+                        reportSaveOutcome({ persisted: false, live: false }, 'Page edits');
+                    }
+                    return;
+                }
+
+                if (action === "save-site-settings") {
+                    const nextSettings = getSiteSettings();
+                    panel.querySelectorAll('[data-site-settings-field]').forEach((field) => {
+                        const key = field.dataset.siteSettingsField;
+                        nextSettings[key] = field.type === 'checkbox' ? field.checked : field.value.trim();
+                    });
+                    try {
+                        const result = await saveSiteSettings(nextSettings);
+                        reportSaveOutcome(result, 'Site controls');
+                        if (result && result.persisted) {
+                            applySiteSettings();
+                            const heroStatus = document.getElementById('home-hero-upload-status');
+                            if (heroStatus) {
+                                heroStatus.textContent = result.live
+                                    ? 'Hero image synced to the live site.'
+                                    : 'Hero image saved on this browser; live sync is unavailable.';
+                            }
+                        }
+                    } catch (error) {
+                        reportSaveOutcome({ persisted: false, live: false }, 'Site controls');
+                    }
+                    return;
+                }
 
                 if (action === "delete-order") {
                     const orderId = target.dataset.orderId;
@@ -2382,6 +2959,10 @@
                             mutedText: 'rgba(243, 226, 195, 0.82)',
                             borderColor: 'rgba(255, 130, 160, 0.42)',
                             panelBorder: 'rgba(255, 172, 92, 0.36)',
+                            navBackground: 'rgba(47, 19, 13, 0.94)',
+                            navText: '#fff2d6',
+                            navBorder: 'rgba(244, 215, 138, 0.38)',
+                            logoImage: 'assets/logo.svg',
                             sparkle: 'rgba(255, 221, 155, 0.95)'
                         }
                     });
@@ -2393,7 +2974,9 @@
                 }
 
                 if (action === "save-districts") {
+                    const existingDistricts = getDistricts();
                     const nextDistricts = Array.from(panel.querySelectorAll('[data-district-index]')).map((districtRow) => {
+                        const original = existingDistricts[Number(districtRow.dataset.districtIndex)] || {};
                         const district = {};
                         districtRow.querySelectorAll('[data-district-field]').forEach((field) => {
                             const key = field.dataset.districtField;
@@ -2401,21 +2984,13 @@
                             district[key] = value;
                         });
 
-                        const features = String(district.features || '').split(/\n|,/).map((item) => item.trim()).filter(Boolean);
+                        const features = String(district.features || '').split(/\n/).map((item) => item.trim()).filter(Boolean);
                         const theme = {
+                            ...(original.theme || {}),
                             backgroundStart: district.backgroundStart || '#0d1017',
                             backgroundMid: district.backgroundMid || '#1a1a2a',
                             backgroundEnd: district.backgroundEnd || '#43304f',
-                            accent: district.accent || '#d7b6ff',
-                            accentStrong: '#f0d6ff',
-                            glow: '#a9d4ff',
-                            surface: 'rgba(20, 14, 27, 0.72)',
-                            text: '#f9f2ff',
-                            headingColor: '#f2d8ff',
-                            mutedText: 'rgba(227, 214, 245, 0.8)',
-                            borderColor: 'rgba(174, 130, 255, 0.52)',
-                            panelBorder: 'rgba(184, 156, 255, 0.4)',
-                            sparkle: 'rgba(186, 220, 255, 0.9)'
+                            accent: district.accent || '#d7b6ff'
                         };
 
                         return {
@@ -2424,6 +2999,9 @@
                             tagline: String(district.tagline || '').trim(),
                             description: String(district.description || '').trim(),
                             lore: String(district.lore || '').trim(),
+                            extendedLore: String(district.extendedLore || '').trim(),
+                            signatureProductIds: Array.from(districtRow.querySelectorAll('[data-signature-product-id]:checked')).map((checkbox) => checkbox.dataset.signatureProductId),
+                            products: Array.isArray(original.products) ? original.products : [],
                             featuredImage: String(district.featuredImage || 'assets/images/cherry-heart-hero.jpg').trim(),
                             accent: String(district.accent || '#d9a63a').trim(),
                             theme,
@@ -2437,7 +3015,6 @@
                     reportSaveOutcome(result, 'Districts');
                     renderOwnerPanel();
                     renderDistrictShowcase();
-                    alert('Districts saved.');
                     return;
                 }
 
@@ -2459,7 +3036,33 @@
                     const result = await saveCollections(nextCollections);
                     reportSaveOutcome(result, 'Collections');
                     renderOwnerPanel();
-                    renderCatalogGrid();
+                    renderHomeCollectionShowcase();
+                    renderCollectionsPage();
+                    renderShopGrid();
+                    return;
+                }
+
+                if (action === "save-collections") {
+                    const existingCollections = getCollections();
+                    const nextCollections = Array.from(panel.querySelectorAll('.owner-collection')).map((row, index) => {
+                        const original = existingCollections.find((collection) => String(collection.id) === String(row.dataset.collectionId)) || existingCollections[index] || {};
+                        const getField = (name) => row.querySelector(`[data-collection-field="${name}"]`)?.value.trim();
+                        const image = getField('image') || original.image || 'assets/images/cherry-heart-hero.jpg';
+                        return {
+                            ...original,
+                            id: getField('id') || original.id || `collection-${index + 1}`,
+                            name: getField('name') || 'New collection',
+                            description: getField('description') || '',
+                            image,
+                            images: [image],
+                            items: Array.isArray(original.items) ? original.items : []
+                        };
+                    });
+                    const result = await saveCollections(nextCollections);
+                    reportSaveOutcome(result, 'Collections');
+                    renderOwnerPanel();
+                    renderHomeCollectionShowcase();
+                    renderCollectionsPage();
                     renderShopGrid();
                     return;
                 }
@@ -2523,16 +3126,10 @@
                 }
 
                 if (action === "save-products") {
+                    const savedItems = [];
                     const nextCollections = getCollections().map((collection) => ({ ...collection, items: [] }));
-                    const collectionLookup = new Map(nextCollections.map((collection) => [String(collection.id), collection]));
 
-                    Array.from(panel.querySelectorAll('.owner-item[data-product-collection-id]')).forEach((itemRow) => {
-                        const collectionId = String(itemRow.dataset.productCollectionId || '');
-                        const match = collectionLookup.get(collectionId);
-                        if (!match) {
-                            return;
-                        }
-
+                    panel.querySelectorAll('.product-owner-card[data-product-id]').forEach((itemRow) => {
                         const values = {};
                         itemRow.querySelectorAll('[data-product-field]').forEach((field) => {
                             values[field.dataset.productField] = field.type === 'checkbox' ? field.checked : field.value;
@@ -2543,374 +3140,64 @@
                             const available = materialRow.querySelector('[data-material-available]')?.checked !== false;
                             const rawStock = materialRow.querySelector('[data-material-stock]')?.value;
                             const stock = Number.isFinite(Number(rawStock)) ? Number(rawStock) : 999;
-                            return {
-                                name: String(name).trim() || 'Classic',
-                                available: available && stock > 0,
-                                stock: Math.max(0, stock)
-                            };
-                        }).filter((material) => String(material.name || '').trim().length > 0);
+                            return { name: String(name).trim() || 'Classic', available: available && stock > 0, stock: Math.max(0, stock) };
+                        }).filter((material) => material.name);
 
-                        match.items.push({
-                            id: String(values.id || values.name || `item-${Date.now()}`).trim(),
+                        const item = {
+                            id: String(values.id || itemRow.dataset.productId || `item-${Date.now()}`).trim(),
                             name: String(values.name || 'Untitled piece').trim(),
                             image: String(values.image || 'assets/images/cherry-heart-hero.jpg').trim(),
                             description: String(values.description || 'A handcrafted piece for the Sanctum.').trim(),
                             price: Number(values.price) || 0,
+                            category: String(values.category || 'Other').trim() || 'Other',
+                            districtId: String(values.districtId || '').trim(),
+                            standalone: Boolean(values.standalone),
+                            onSale: Boolean(values.onSale),
+                            salePrice: Number(values.salePrice) || 0,
                             materials: normaliseMaterialList(materialsList.length ? materialsList : [{ name: 'Classic', available: true, stock: 999 }])
+                        };
+                        savedItems.push(item);
+
+                        itemRow.querySelectorAll('[data-product-collection-id]:checked').forEach((checkbox) => {
+                            const collection = nextCollections.find((entry) => String(entry.id) === String(checkbox.dataset.productCollectionId));
+                            if (collection) collection.items.push(item);
                         });
                     });
 
-                    const result = await saveCollections(nextCollections);
+                    const catalogResult = await saveCatalog(savedItems);
+                    const collectionResult = await saveCollections(nextCollections);
+                    reportSaveOutcome(catalogResult.live || collectionResult.live ? { persisted: true, live: true } : { persisted: true, live: false }, 'Products');
+                    await syncDistrictProducts(savedItems);
+                    renderCatalogGrid();
+                    renderShopGrid();
+                    renderDistrictShowcase();
+                    renderDistrictPage();
+                    renderOwnerPanel();
+                    alert('Products saved and synced.');
+                    return;
+                }
+
+                if (action === "add-product") {
+                    const id = 'item-' + Date.now();
+                    const catalog = getCatalog();
+                    const newItem = {
+                        id,
+                        name: 'New piece',
+                        image: 'assets/images/cherry-heart-hero.jpg',
+                        description: 'Edit this description.',
+                        price: 0,
+                        category: 'Other',
+                        standalone: true,
+                        onSale: false,
+                        salePrice: 0,
+                        districtId: '',
+                        materials: [{ name: 'Classic', available: true, stock: 999 }]
+                    };
+                    const result = await saveCatalog([...catalog, newItem]);
                     reportSaveOutcome(result, 'Products');
+                    renderOwnerPanel();
                     renderCatalogGrid();
                     renderShopGrid();
-                    renderOwnerPanel();
-                    alert('Products saved.');
-                    return;
-                }
-
-                if (action === "add-material-to-item") {
-                    const ownerItem = target.closest('.owner-item');
-                    const materialList = ownerItem?.querySelector('.material-list-editor');
-                    if (!materialList) {
-                        return;
-                    }
-
-                    materialList.insertAdjacentHTML('beforeend', `
-                        <div class="material-row" data-material-index="${materialList.children.length}">
-                            <input type="text" data-material-name value="Classic" placeholder="Material name">
-                            <label class="material-toggle">
-                                <input type="checkbox" data-material-available checked>
-                                Available
-                            </label>
-                            <input type="number" min="0" step="1" data-material-stock value="999" placeholder="Stock">
-                            <button type="button" class="material-remove" data-action="remove-material-row">Remove</button>
-                        </div>
-                    `);
-                    return;
-                }
-
-                if (action === "remove-material-row") {
-                    const row = target.closest('.material-row');
-                    if (!row) {
-                        return;
-                    }
-
-                    const list = row.parentElement;
-                    if (!list || list.querySelectorAll('.material-row').length <= 1) {
-                        return;
-                    }
-
-                    row.remove();
-                    return;
-                }
-
-                if (action === "save-collections") {
-                    const nextCollections = Array.from(panel.querySelectorAll('.owner-collection[data-collection-id]')).map((collectionRow) => {
-                        const collection = {};
-                        const collectionId = String(collectionRow.dataset.collectionId || '');
-                        const existing = getCollectionById(collectionId);
-                        collectionRow.querySelectorAll('[data-collection-field]').forEach((field) => {
-                            collection[field.dataset.collectionField] = field.value;
-                        });
-
-                        return {
-                            id: String(collection.id || collection.name || 'collection-' + Date.now()).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-                            name: collection.name || 'New collection',
-                            description: collection.description || 'Describe your next collection.',
-                            items: Array.isArray(existing && existing.items) ? existing.items : []
-                        };
-                    });
-
-                    const result = await saveCollections(nextCollections);
-                    reportSaveOutcome(result, 'Collections');
-                    renderCatalogGrid();
-                    renderShopGrid();
-                    renderOwnerPanel();
-                    alert('Collections saved.');
-                    return;
-                }
-
-                if (action === "save-theme") {
-                    const nextTheme = {};
-                    panel.querySelectorAll('[data-theme-field]').forEach((field) => {
-                        const key = field.dataset.themeField;
-                        const value = field.type === 'checkbox' ? field.checked : field.value;
-                        if (['motionSpeed', 'sparkleOpacity', 'glowBlurPx', 'glowIntensity', 'ambientSheenOpacity', 'sparkleDensity'].includes(key)) {
-                            nextTheme[key] = Number(value);
-                        } else if (key === 'showSparkles') {
-                            nextTheme[key] = Boolean(value);
-                        } else {
-                            nextTheme[key] = value;
-                        }
-                    });
-
-                    if (!nextTheme.headingColor) {
-                        nextTheme.headingColor = '#f8deae';
-                    }
-                    if (!nextTheme.mutedText) {
-                        nextTheme.mutedText = 'rgba(243, 226, 195, 0.82)';
-                    }
-                    if (!nextTheme.borderColor) {
-                        nextTheme.borderColor = 'rgba(255, 130, 160, 0.42)';
-                    }
-                    if (!nextTheme.panelBorder) {
-                        nextTheme.panelBorder = 'rgba(255, 172, 92, 0.36)';
-                    }
-
-                    const savedTheme = await saveTheme(nextTheme);
-                    applyTheme(savedTheme && savedTheme.data ? savedTheme.data : nextTheme);
-                    reportSaveOutcome(savedTheme, 'Theme');
-                    alert('Theme updated.');
-                    return;
-                }
-
-                if (action === "add-media-library-item") {
-                    const nextLibrary = getMediaLibrary();
-                    nextLibrary.push({ id: `media-${Date.now()}`, title: 'New media', description: '', type: 'video', url: '' });
-                    const result = await saveMediaLibrary(nextLibrary);
-                    reportSaveOutcome(result, 'Media library');
-                    renderOwnerPanel();
-                    return;
-                }
-
-                if (action === "remove-media-library-item") {
-                    const index = Number(target.dataset.mediaIndex);
-                    if (!Number.isInteger(index)) {
-                        return;
-                    }
-                    const nextLibrary = getMediaLibrary().filter((_, mediaIndex) => mediaIndex !== index);
-                    const result = await saveMediaLibrary(nextLibrary);
-                    reportSaveOutcome(result, 'Media library');
-                    renderOwnerPanel();
-                    return;
-                }
-
-                if (action === "save-media-library") {
-                    const nextLibrary = Array.from(panel.querySelectorAll('.owner-item[data-media-index]')).map((item, index) => {
-                        const entry = {};
-                        item.querySelectorAll('[data-media-field]').forEach((field) => {
-                            entry[field.dataset.mediaField] = field.value;
-                        });
-                        return {
-                            id: entry.id || `media-${index + 1}`,
-                            title: String(entry.title || `Media ${index + 1}`).trim() || `Media ${index + 1}`,
-                            description: String(entry.description || '').trim(),
-                            url: String(entry.url || '').trim(),
-                            type: String(entry.type || 'video')
-                        };
-                    });
-                    const result = await saveMediaLibrary(nextLibrary);
-                    reportSaveOutcome(result, 'Media library');
-                    renderOwnerPanel();
-                    alert('Media library saved.');
-                    return;
-                }
-
-                if (action === "add-material-library-item") {
-                    const nextMaterials = getMaterialsLibrary();
-                    nextMaterials.push({
-                        id: `material-${Date.now()}`,
-                        name: 'New material',
-                        description: 'Describe this material.',
-                        photo: '',
-                        available: true,
-                        stock: 999
-                    });
-                    const result = await saveMaterialsLibrary(nextMaterials);
-                    reportSaveOutcome(result, 'Materials');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "remove-material-library-item") {
-                    const index = Number(target.dataset.materialIndex);
-                    if (!Number.isInteger(index)) {
-                        return;
-                    }
-
-                    const nextMaterials = getMaterialsLibrary().filter((_, materialIndex) => materialIndex !== index);
-                    const result = await saveMaterialsLibrary(nextMaterials);
-                    reportSaveOutcome(result, 'Materials');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "save-material-library") {
-                    const nextMaterials = Array.from(panel.querySelectorAll('.owner-item[data-material-index]')).map((item) => {
-                        const entry = {};
-                        item.querySelectorAll('[data-material-field]').forEach((field) => {
-                            const key = field.dataset.materialField;
-                            const value = field.type === 'checkbox' ? field.checked : field.value;
-                            entry[key] = value;
-                        });
-                        return entry;
-                    });
-
-                    const materialEntries = nextMaterials.map((material, index) => ({
-                        id: material.id || `material-${index + 1}`,
-                        name: String(material.name || `Material ${index + 1}`).trim() || `Material ${index + 1}`,
-                        description: String(material.description || ''),
-                        photo: String(material.photo || ''),
-                        available: material.available !== false,
-                        stock: Number(material.stock) || 999
-                    }));
-                    const result = await saveMaterialsLibrary(materialEntries);
-                    reportSaveOutcome(result, 'Materials');
-                    renderMaterialsPage();
-                    renderOwnerPanel();
-                    alert('Material library saved.');
-                    return;
-                }
-
-                if (action === "add-tutorial-video") {
-                    const nextVideos = getTutorialVideos();
-                    nextVideos.push({ id: `tutorial-${Date.now()}`, title: 'New tutorial', description: 'Describe this tutorial.', url: '', type: 'youtube' });
-                    const result = await saveTutorialVideos(nextVideos);
-                    reportSaveOutcome(result, 'Tutorials');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "remove-tutorial-video") {
-                    const index = Number(target.dataset.tutorialIndex);
-                    if (!Number.isInteger(index)) {
-                        return;
-                    }
-                    const nextVideos = getTutorialVideos().filter((_, itemIndex) => itemIndex !== index);
-                    const result = await saveTutorialVideos(nextVideos);
-                    reportSaveOutcome(result, 'Tutorials');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "save-tutorial-videos") {
-                    const mediaMap = new Map(getMediaLibrary().map((entry) => [String(entry.id), entry]));
-                    const nextVideos = Array.from(panel.querySelectorAll('[data-video-field]')).reduce((items, field) => {
-                        const item = field.closest('.owner-item');
-                        const itemIndex = item && Number.isInteger(Number(item.dataset.tutorialIndex)) ? Number(item.dataset.tutorialIndex) : 0;
-                        if (!items[itemIndex]) {
-                            items[itemIndex] = {};
-                        }
-                        items[itemIndex][field.dataset.videoField] = field.value;
-                        return items;
-                    }, []);
-                    const resolved = nextVideos.filter(Boolean).map((item) => {
-                        const media = item.mediaLibraryId ? mediaMap.get(String(item.mediaLibraryId)) : null;
-                        return {
-                            ...item,
-                            title: item.title || (media && media.title) || 'Untitled tutorial',
-                            description: item.description || (media && media.description) || '',
-                            url: item.url || (media && media.url) || '',
-                            type: item.type || (media && media.type) || 'youtube'
-                        };
-                    });
-                    const result = await saveTutorialVideos(resolved);
-                    reportSaveOutcome(result, 'Tutorials');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    alert('Tutorial videos saved.');
-                    return;
-                }
-
-                if (action === "add-business-video") {
-                    const nextVideos = getBusinessVideos();
-                    nextVideos.push({ id: `business-${Date.now()}`, title: 'New business video', description: 'Describe this video.', url: '', type: 'youtube' });
-                    const result = await saveBusinessVideos(nextVideos);
-                    reportSaveOutcome(result, 'Business media');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "remove-business-video") {
-                    const index = Number(target.dataset.businessIndex);
-                    if (!Number.isInteger(index)) {
-                        return;
-                    }
-                    const nextVideos = getBusinessVideos().filter((_, itemIndex) => itemIndex !== index);
-                    const result = await saveBusinessVideos(nextVideos);
-                    reportSaveOutcome(result, 'Business media');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    return;
-                }
-
-                if (action === "save-business-videos") {
-                    const mediaMap = new Map(getMediaLibrary().map((entry) => [String(entry.id), entry]));
-                    const nextVideos = Array.from(panel.querySelectorAll('[data-business-video-field]')).reduce((items, field) => {
-                        const item = field.closest('.owner-item');
-                        const itemIndex = item && Number.isInteger(Number(item.dataset.businessIndex)) ? Number(item.dataset.businessIndex) : 0;
-                        if (!items[itemIndex]) {
-                            items[itemIndex] = {};
-                        }
-                        items[itemIndex][field.dataset.businessVideoField] = field.value;
-                        return items;
-                    }, []);
-                    const resolved = nextVideos.filter(Boolean).map((item) => {
-                        const media = item.mediaLibraryId ? mediaMap.get(String(item.mediaLibraryId)) : null;
-                        return {
-                            ...item,
-                            title: item.title || (media && media.title) || 'Untitled business media',
-                            description: item.description || (media && media.description) || '',
-                            url: item.url || (media && media.url) || '',
-                            type: item.type || (media && media.type) || 'youtube'
-                        };
-                    });
-                    const result = await saveBusinessVideos(resolved);
-                    reportSaveOutcome(result, 'Business media');
-                    renderOwnerPanel();
-                    renderMaterialsPage();
-                    alert('Business videos saved.');
-                    return;
-                }
-
-                if (action === 'save-site-settings') {
-                    const nextSettings = {};
-                    panel.querySelectorAll('[data-site-settings-field]').forEach((field) => {
-                        const key = field.dataset.siteSettingsField;
-                        nextSettings[key] = field.type === 'checkbox' ? field.checked : field.value;
-                    });
-                    const result = await saveSiteSettings(nextSettings);
-                    applySiteSettings();
-                    reportSaveOutcome(result, 'Site controls');
-                    renderOwnerPanel();
-                    alert('Site controls saved.');
-                    return;
-                }
-
-                if (action === "save-owner-password") {
-                    const password = String(panel.querySelector('[data-owner-password-field="password"]')?.value || '').trim();
-                    const confirm = String(panel.querySelector('[data-owner-password-field="confirm"]')?.value || '').trim();
-                    if (!password || password.length < 8) {
-                        alert('Password must be at least 8 characters.');
-                        return;
-                    }
-                    if (password !== confirm) {
-                        alert('Password confirmation does not match.');
-                        return;
-                    }
-
-                    let result;
-                    if (window.BleedlightData && typeof window.BleedlightData.setOwnerPassword === 'function') {
-                        result = await window.BleedlightData.setOwnerPassword(password);
-                    } else {
-                        localStorage.setItem('bleedlight-owner-password', password);
-                        result = { data: password, persisted: true, live: false };
-                    }
-
-                    reportSaveOutcome(result, 'Owner password');
-                    alert('Owner password updated.');
-                    return;
-                }
-
-                if (action === "logout-owner") {
-                    logoutOwner();
-                    panel.classList.remove('is-open');
                     return;
                 }
             });
@@ -2988,6 +3275,8 @@
                 localStorage.setItem('bleedlight-site-settings', JSON.stringify(payload.siteSettings));
             }
 
+            if (document.body.dataset.page === 'districts') renderDistrictPage();
+            if (document.body.dataset.page === 'home') renderDistrictShowcase();
             applySiteSettings();
         } catch (error) {
             // Backend is optional for local-only previews.
@@ -3030,7 +3319,8 @@
         }
     }
 
-    function initialiseOwnerControls() {
+    async function initialiseOwnerControls() {
+        if (!await isOwnerLoggedIn()) return;
         if (document.getElementById("owner-trigger")) {
             return;
         }
@@ -3055,15 +3345,6 @@
                 closeButton.setAttribute('aria-label', 'Close navigation');
                 closeButton.textContent = 'Close';
                 navMenu.insertBefore(closeButton, navMenu.firstChild);
-            }
-
-            const navLinksContainer = navMenu.querySelector('.nav-links');
-            if (navLinksContainer && !navLinksContainer.querySelector('[data-owner-nav-link]')) {
-                const ownerLink = document.createElement('a');
-                ownerLink.href = 'owner.html';
-                ownerLink.dataset.ownerNavLink = 'true';
-                ownerLink.textContent = 'Owner Tools';
-                navLinksContainer.appendChild(ownerLink);
             }
 
             if (navToggle.parentElement === navMenu) {
@@ -3169,23 +3450,8 @@
     }
 
     function initialiseLanding() {
-        if (enterButton && title && subtitle && landing && sanctum) {
-            enterButton.addEventListener("click", function () {
-                title.textContent = "Welcome, Traveler.";
-                subtitle.textContent = "The Sanctum Awaits.";
-
-                enterButton.classList.add("portal-awaken");
-                body.classList.add("portal-active");
-
-                setTimeout(function () {
-                    landing.classList.add("fade-out");
-                }, 1500);
-
-                setTimeout(function () {
-                    landing.style.display = "none";
-                    sanctum.classList.add("show-sanctum");
-                }, 2500);
-            });
+        if (sanctum) {
+            sanctum.classList.add("show-sanctum");
         }
     }
 
@@ -3288,7 +3554,7 @@
             checkoutForm.reset();
             renderCheckoutPage();
             updateCartUI();
-            if (renderOwnerPanel) {
+            if (document.getElementById('owner-panel')) {
                 renderOwnerPanel();
             }
             paymentDetails.forEach((detail) => {
@@ -3300,10 +3566,12 @@
 
     async function initialiseOwnerPage() {
         if (await isOwnerLoggedIn()) {
+            await syncFromBackend();
             renderOwnerPanel();
             return;
         }
         if (await loginOwner()) {
+            await syncFromBackend();
             renderOwnerPanel();
             return;
         }
@@ -3318,6 +3586,63 @@
         link.href = '#sanctum';
         link.textContent = 'Skip to main content';
         document.body.insertBefore(link, document.body.firstChild);
+    }
+
+    function initialiseSanctumOmen() {
+        if (body.dataset.page === 'owner' || document.getElementById('sanctum-omen')) return;
+        const fortunes = {
+            'opaline-district': 'A change in perspective will reveal a light you had not noticed. Let your next chapter take an unexpected shape.',
+            'ember-quarter': 'A small act of devotion will warm the days ahead. Keep close what makes you feel at home.',
+            'lucent-vault': 'Clarity is gathering around a choice you have been weighing. Trust the detail that feels true.',
+            'nocturne-atelier': 'The quiet hours are holding an answer for you. Let mystery become a source of strength.',
+            'verdant-reliquary': 'Something you have patiently tended is ready to grow. Give yourself permission to unfold in your own time.',
+            'glasswork-crown': 'A new angle will make an old possibility shine. Follow the glimmer that catches your attention.',
+            'celestial-forge': 'Your path is coming into alignment. Carry your light boldly into what comes next.',
+            'crimson-archive': 'A cherished memory has wisdom for the present. Let what you love guide your next step.',
+            'astral-coast': 'The tide is turning toward a fresh horizon. Move with it, and leave room for wonder.'
+        };
+        const trigger = document.createElement('button');
+        trigger.id = 'sanctum-omen';
+        trigger.className = 'omen-trigger';
+        trigger.type = 'button';
+        trigger.setAttribute('aria-haspopup', 'dialog');
+        trigger.innerHTML = '<span class="omen-moon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M22.8 3.8A12 12 0 1 0 28.2 23 11 11 0 0 1 22.8 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m24 7v4m-2-2h4M8 8v3m-1.5-1.5h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="omen-label">Sanctum Omen</span>';
+        const dialog = document.createElement('dialog');
+        dialog.className = 'omen-dialog';
+        dialog.setAttribute('aria-labelledby', 'omen-dialog-title');
+        dialog.innerHTML = '<div class="omen-dialog-inner"><button type="button" class="omen-close" aria-label="Close omen">×</button><p class="omen-eyebrow">A whisper from within</p><h2 id="omen-dialog-title">Messages from the Sanctum</h2><div class="omen-divider" aria-hidden="true">✦</div><p class="omen-district"></p><p class="omen-fortune"></p><div class="omen-actions"><a class="omen-district-link">Enter this district <span aria-hidden="true">↗</span></a><button type="button" class="omen-again">Reveal another</button></div></div>';
+        body.append(trigger, dialog);
+        const reveal = () => {
+            const districts = getDistricts().filter((district) => district.active && fortunes[district.id]);
+            const link = dialog.querySelector('.omen-district-link');
+            link.hidden = !districts.length;
+            if (!districts.length) {
+                dialog.querySelector('.omen-district').textContent = 'The Sanctum';
+                dialog.querySelector('.omen-fortune').textContent = 'No district messages are available right now.';
+                return;
+            }
+            const district = districts[Math.floor(Math.random() * districts.length)];
+            const theme = district.theme || {};
+            dialog.style.setProperty('--omen-accent', theme.accent || district.accent || '#e9ca8d');
+            dialog.style.setProperty('--omen-ground', theme.backgroundMid || '#251720');
+            dialog.querySelector('.omen-district').textContent = district.name;
+            dialog.querySelector('.omen-fortune').textContent = fortunes[district.id];
+            link.href = `districts.html?id=${encodeURIComponent(district.id)}`;
+        };
+        trigger.addEventListener('click', () => {
+            reveal();
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        });
+        dialog.querySelector('.omen-close').addEventListener('click', () => {
+            if (typeof dialog.close === 'function') dialog.close();
+            else dialog.removeAttribute('open');
+            trigger.focus();
+        });
+        dialog.querySelector('.omen-again').addEventListener('click', reveal);
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog) dialog.close();
+        });
     }
 
     function initialiseImmersiveEffects() {
@@ -3452,7 +3777,7 @@
         renderCollectionsPage();
         initialiseNav();
         initialiseOwnerControls();
-        initialiseImmersiveEffects();
+               initialiseImmersiveEffects();
     } else if (document.body.dataset.page === 'materials') {
         syncFromBackend();
         applyTheme(getTheme());
@@ -3494,7 +3819,7 @@
         applyTheme(getTheme());
         applySiteSettings();
         renderDistrictShowcase();
-        renderCatalogGrid();
+        renderHomeCollectionShowcase();
         renderCollectionsPage();
         renderShopGrid();
         renderCheckoutPage();
@@ -3506,5 +3831,17 @@
         initialiseCheckoutForm();
         initialiseOwnerControls();
         initialiseImmersiveEffects();
+    }
+
+    applyPageEdits();
+    initialiseSanctumOmen();
+
+    async function syncDistrictProducts(items) {
+        const districts = getDistricts();
+        const nextDistricts = districts.map((district) => ({
+            ...district,
+            products: (Array.isArray(items) ? items : []).filter((item) => String(item.districtId || '') === String(district.id))
+        }));
+        return await saveDistricts(nextDistricts);
     }
 })();

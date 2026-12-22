@@ -56,7 +56,10 @@ function validSession(req) {
   if (lastDot < 0) return false;
   const payload = token.slice(0, lastDot);
   const signature = token.slice(lastDot + 1);
-  if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(sign(payload)))) return false;
+  const signatureBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(sign(payload));
+  if (signatureBuffer.length !== expectedBuffer.length) return false;
+  if (!crypto.timingSafeEqual(signatureBuffer, expectedBuffer)) return false;
   const expires = Number(payload.split('.')[0]);
   return Number.isFinite(expires) && expires > Date.now();
 }
@@ -253,6 +256,47 @@ app.delete('/api/orders/:id', requireOwner, (req, res) => {
   const state = readStore();
   const orderId = String(req.params.id || '');
   res.json({ orders: writeStore({ ...state, orders: state.orders.filter((order) => String(order.id) !== orderId) }).orders });
+});
+
+app.get('/api/site-content', (_req, res) => res.json(readStore().siteContent));
+app.put('/api/site-content', requireOwner, (req, res) => {
+  const state = readStore();
+  res.json(writeStore({ ...state, siteContent: req.body || state.siteContent }).siteContent);
+});
+
+app.get('/api/requests', requireOwner, (_req, res) => res.json({ requests: readStore().requests }));
+app.put('/api/requests', requireOwner, (req, res) => {
+  const state = readStore();
+  const requests = Array.isArray(req.body?.requests) ? req.body.requests : state.requests;
+  res.json({ requests: writeStore({ ...state, requests }).requests });
+});
+app.post('/api/requests', (req, res) => {
+  const state = readStore();
+  const source = req.body?.request && typeof req.body.request === 'object'
+    ? req.body.request
+    : (req.body && typeof req.body === 'object' ? req.body : null);
+  if (!source) return res.status(400).json({ error: 'A request is required' });
+  const request = {
+    id: `request-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    name: String(source.name || 'Anonymous traveler').trim().slice(0, 80) || 'Anonymous traveler',
+    email: String(source.email || '').trim().slice(0, 160),
+    requestType: String(source.requestType || 'Custom jewelry request').trim().slice(0, 120),
+    districtMood: String(source.districtMood || 'General Sanctum').trim().slice(0, 120),
+    budget: String(source.budget || '').trim().slice(0, 80),
+    message: String(source.message || '').trim().slice(0, 2000),
+    attachment: String(source.attachment || '').trim().slice(0, 12 * 1024 * 1024),
+    targetEmail: 'bleedlightsanctum@gmail.com',
+    status: 'unread',
+    createdAt: new Date().toISOString()
+  };
+  res.status(201).json({ request: writeStore({ ...state, requests: [request, ...state.requests].slice(0, 100) }).requests[0] });
+});
+
+app.get('/api/uploads', requireOwner, (_req, res) => res.json({ uploads: readStore().uploads }));
+app.put('/api/uploads', requireOwner, (req, res) => {
+  const state = readStore();
+  const uploads = Array.isArray(req.body?.uploads) ? req.body.uploads : state.uploads;
+  res.json({ uploads: writeStore({ ...state, uploads }).uploads });
 });
 
 app.get('/owner', (_req, res) => res.sendFile(path.join(rootDir, 'owner.html')));

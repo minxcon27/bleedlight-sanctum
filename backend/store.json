@@ -31,7 +31,11 @@
       "commissionEnabled": true,
       "archiveLabel": "Sanctum Archive",
       "districtId": "",
-      "conceptNote": ""
+      "conceptNote": "",
+      "category": "Other",
+      "standalone": false,
+      "onSale": false,
+      "salePrice": 0
     },
     {
       "id": "sacred-geoprism",
@@ -64,7 +68,11 @@
       "commissionEnabled": true,
       "archiveLabel": "Sanctum Archive",
       "districtId": "",
-      "conceptNote": ""
+      "conceptNote": "",
+      "category": "Other",
+      "standalone": false,
+      "onSale": false,
+      "salePrice": 0
     },
     {
       "id": "ember-coil",
@@ -97,7 +105,11 @@
       "commissionEnabled": true,
       "archiveLabel": "Sanctum Archive",
       "districtId": "",
-      "conceptNote": ""
+      "conceptNote": "",
+      "category": "Other",
+      "standalone": false,
+      "onSale": false,
+      "salePrice": 0
     }
   ],
   "collections": [
@@ -141,7 +153,11 @@
           "commissionEnabled": true,
           "archiveLabel": "Sanctum Archive",
           "districtId": "",
-          "conceptNote": ""
+          "conceptNote": "",
+          "category": "Other",
+          "standalone": false,
+          "onSale": false,
+          "salePrice": 0
         },
         {
           "id": "sacred-geoprism",
@@ -174,7 +190,11 @@
           "commissionEnabled": true,
           "archiveLabel": "Sanctum Archive",
           "districtId": "",
-          "conceptNote": ""
+          "conceptNote": "",
+          "category": "Other",
+          "standalone": false,
+          "onSale": false,
+          "salePrice": 0
         },
         {
           "id": "ember-coil",
@@ -207,7 +227,11 @@
           "commissionEnabled": true,
           "archiveLabel": "Sanctum Archive",
           "districtId": "",
-          "conceptNote": ""
+          "conceptNote": "",
+          "category": "Other",
+          "standalone": false,
+          "onSale": false,
+          "salePrice": 0
         }
       ]
     }
@@ -218,7 +242,9 @@
       "name": "Opaline District",
       "tagline": "Opaque radiance, surreal motion, and iridescent identity.",
       "description": "A surreal district shaped by fluid experimentation, luminous pressure, and shadowed motion.",
-      "lore": "Opaline is the district of soft fracture and impossible shimmer. Here, jewelry behaves less like ornament and more like a condition of light: catching silver-veined color at the edge of black, folding brilliance into shadow, and letting the body become a vessel for atmospheric change. The pieces in this district are intentionally experimental, fluid, and sculptural, balancing experimental edges with wearable intimacy. Opaline asks the wearer to move through ambiguity and emerge with an identity that glows from within.",
+      "lore": "Opaline is born where light fractures against shadow. Iridescence shifts with every movement, refusing a single definition. Sculptural lines turn uncertainty into presence. Each piece invites you to wear transformation rather than hide it. Discover jewelry made for an identity that glows on its own terms.",
+      "extendedLore": "In Opaline, no reflection is final. Its shifting surfaces honor the selves we become between one chapter and the next.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/sacred-geoprism hero.jpg",
       "accent": "#d7b6ff",
       "features": [
@@ -227,7 +253,7 @@
         "Experimental shapes with an unmistakably premium finish"
       ],
       "products": [],
-      "highlighted": true,
+      "highlighted": false,
       "active": true,
       "theme": {
         "backgroundStart": "#0d1017",
@@ -236,15 +262,15 @@
         "accent": "#d7b6ff",
         "accentStrong": "#f0d6ff",
         "glow": "#a9d4ff",
-        "surface": "rgba(20, 14, 27, 0.72)",
+        "surface": "#140e1b",
         "text": "#f9f2ff",
         "headingColor": "#f2d8ff",
-        "mutedText": "rgba(227, 214, 245, 0.8)",
-        "borderColor": "rgba(174, 130, 255, 0.52)",
-        "panelBorder": "rgba(184, 156, 255, 0.4)",
-        "sparkle": "rgba(186, 220, 255, 0.9)",
-        "sparkleColor": "rgba(186, 220, 255, 0.9)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#e3d6f5",
+        "borderColor": "#ae82ff",
+        "panelBorder": "#b89cff",
+        "sparkleColor": "#badcff",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(186, 220, 255, 0.8)"
       }
     },
     {
@@ -252,7 +278,9 @@
       "name": "The Ember Quarter",
       "tagline": "Warm devotion and lived-in ritual.",
       "description": "A district of intimate, glowing silhouettes meant to be worn close and returned to often.",
-      "lore": "The Ember Quarter carries heat into everyday ritual. It trades in soft golds, slower light, and a more personal intimacy than the rest of the Sanctum. This is the district of closeness: pieces made to sit against the skin, accumulate stories, and feel like old sunlight settling into the body.",
+      "lore": "The Ember Quarter keeps the warmth that remains after the fire. Gold-toned forms rest close to the skin like a familiar promise. Here, devotion is found in the rituals repeated every day. Each piece gathers meaning as it moves through your life. Find a keepsake made to stay close and be worn often.",
+      "extendedLore": "Ember treasures the quiet kind of fire: the spark carried forward, shared with another, and tended in ordinary moments.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/ember-coil hero.jpg",
       "accent": "#f6b26b",
       "features": [
@@ -262,7 +290,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#140c08",
         "backgroundMid": "#3a1d12",
@@ -270,15 +298,15 @@
         "accent": "#f6b26b",
         "accentStrong": "#ffd8a1",
         "glow": "#ffbf6b",
-        "surface": "rgba(46, 24, 15, 0.72)",
+        "surface": "#2e180f",
         "text": "#fff5eb",
         "headingColor": "#ffd4a6",
-        "mutedText": "rgba(255, 231, 194, 0.8)",
-        "borderColor": "rgba(255, 146, 89, 0.5)",
-        "panelBorder": "rgba(255, 190, 118, 0.42)",
-        "sparkle": "rgba(255, 214, 158, 0.9)",
-        "sparkleColor": "rgba(255, 214, 158, 0.9)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#ffe7c2",
+        "borderColor": "#ff9259",
+        "panelBorder": "#ffbe76",
+        "sparkleColor": "#ffd69e",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(255, 214, 158, 0.8)"
       }
     },
     {
@@ -286,7 +314,9 @@
       "name": "The Lucent Vault",
       "tagline": "Precision, glow, and ceremonial geometry.",
       "description": "The professional heart of the Sanctum, where structured forms meet luminous ritual detailing.",
-      "lore": "In the Lucent Vault, precision is a kind of devotion. These designs are ordered, deliberate, and disciplined in their beauty, allowing geometry to carry ritual energy without excess. The district is built for collectors who want the glow of ceremony without losing clarity of form.",
+      "lore": "In the Lucent Vault, precision is an act of devotion. Clean geometry gives every line a purpose. Light settles into forms designed to hold their presence without excess. Ceremony becomes something you can carry into the everyday. Choose a piece that makes clarity feel powerful.",
+      "extendedLore": "The Vault preserves balance as its oldest ritual. Every measured edge suggests that intention can be both exacting and beautiful.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/sacred-geoprism hero.jpg",
       "accent": "#d9a63a",
       "features": [
@@ -296,7 +326,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#0d0f17",
         "backgroundMid": "#201d27",
@@ -304,15 +334,15 @@
         "accent": "#d9a63a",
         "accentStrong": "#f8d98d",
         "glow": "#ffd666",
-        "surface": "rgba(22, 18, 17, 0.72)",
+        "surface": "#161211",
         "text": "#fdf4d8",
         "headingColor": "#f9e5a6",
-        "mutedText": "rgba(246, 230, 177, 0.8)",
-        "borderColor": "rgba(212, 165, 76, 0.48)",
-        "panelBorder": "rgba(242, 194, 93, 0.4)",
-        "sparkle": "rgba(255, 255, 192, 0.9)",
-        "sparkleColor": "rgba(255, 255, 192, 0.9)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#f6e6b1",
+        "borderColor": "#d4a54c",
+        "panelBorder": "#f2c25d",
+        "sparkleColor": "#ffffc0",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(255, 255, 192, 0.8)"
       }
     },
     {
@@ -320,7 +350,9 @@
       "name": "The Nocturne Atelier",
       "tagline": "Midnight metal, shadowed stone, and ceremonial restraint.",
       "description": "A darkwork district where blackened surfaces and hard geometry become intimate objects.",
-      "lore": "The Nocturne Atelier is shaped after the hour when the workbench becomes a private stage. Oxidized silver, deep shadows, and sharp silhouettes turn jewelry into an artifact that feels discovered rather than displayed.",
+      "lore": "The Nocturne Atelier wakes when the rest of the Sanctum grows quiet. Darkened metal and sharp silhouettes hold the mystery of a private ritual. Each form feels uncovered rather than simply made. Shadow gives its details room to speak. Discover a statement for those who find beauty after dark.",
+      "extendedLore": "At the midnight workbench, silence becomes part of the craft. What emerges carries the confidence of an artifact with a story yet to be told.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/cherry-heart-closeup.jpg",
       "accent": "#d7c1a1",
       "features": [
@@ -330,7 +362,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#08090d",
         "backgroundMid": "#17151d",
@@ -338,15 +370,15 @@
         "accent": "#d7c1a1",
         "accentStrong": "#f1dfbd",
         "glow": "#bfc8d1",
-        "surface": "rgba(12, 12, 16, 0.78)",
+        "surface": "#0c0c10",
         "text": "#f7f3e9",
         "headingColor": "#efe2c5",
-        "mutedText": "rgba(236, 230, 216, 0.82)",
-        "borderColor": "rgba(194, 189, 178, 0.48)",
-        "panelBorder": "rgba(220, 203, 169, 0.38)",
-        "sparkle": "rgba(224, 235, 242, 0.92)",
-        "sparkleColor": "rgba(224, 235, 242, 0.92)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#ece6d8",
+        "borderColor": "#c2bdb2",
+        "panelBorder": "#dccba9",
+        "sparkleColor": "#e0ebf2",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(224, 235, 242, 0.8)"
       }
     },
     {
@@ -354,7 +386,9 @@
       "name": "The Verdant Reliquary",
       "tagline": "Living patina, botanical memory, and untamed form.",
       "description": "A botanical district built around organic growth, aged copper, and layered green light.",
-      "lore": "The Verdant Reliquary imagines craft as something alive: a surface that changes, gathers memory, and refuses perfect symmetry. Mossed copper, carved contours, and seeds of irregular detail give each object the feeling of having emerged from a secret garden.",
+      "lore": "The Verdant Reliquary keeps what the wild refuses to forget. Botanical contours and earthy patinas celebrate beauty in change. Here, symmetry gives way to growth and character. Each form carries the feeling of a secret garden made wearable. Find a piece for the part of you that is still becoming.",
+      "extendedLore": "The Reliquary treats every trace of growth as a record. Its imagined garden is never finished, and neither are the stories it shelters.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/ember-coil hero.jpg",
       "accent": "#b6c99a",
       "features": [
@@ -364,7 +398,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#08110d",
         "backgroundMid": "#183527",
@@ -372,15 +406,15 @@
         "accent": "#b6c99a",
         "accentStrong": "#dde8c3",
         "glow": "#9fd0a2",
-        "surface": "rgba(10, 30, 21, 0.76)",
+        "surface": "#0a1e15",
         "text": "#f4f7ec",
         "headingColor": "#dfeabf",
-        "mutedText": "rgba(226, 235, 210, 0.82)",
-        "borderColor": "rgba(157, 192, 150, 0.48)",
-        "panelBorder": "rgba(183, 205, 158, 0.38)",
-        "sparkle": "rgba(205, 236, 181, 0.9)",
-        "sparkleColor": "rgba(205, 236, 181, 0.9)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#e2ebd2",
+        "borderColor": "#9dc096",
+        "panelBorder": "#b7cd9e",
+        "sparkleColor": "#cdecb5",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(205, 236, 181, 0.8)"
       }
     },
     {
@@ -388,7 +422,9 @@
       "name": "The Glasswork Crown",
       "tagline": "Prismatic structure, clear pressure, and radiant edge.",
       "description": "A luminous district for faceted forms and jewelry that refracts every shift of light.",
-      "lore": "At the Glasswork Crown, precision becomes atmosphere. Transparent planes, mirrored edges, and measured reflection create pieces that feel both weightless and monumental.",
+      "lore": "The Glasswork Crown is built from light caught at an edge. Faceted forms turn a small movement into a new reflection. Precision lends structure to an almost weightless radiance. Every angle offers a different way to be seen. Explore pieces made to bring brilliance into focus.",
+      "extendedLore": "The Crown honors the fleeting instant when reflection becomes revelation. Its geometry holds that moment just long enough to make it yours.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/sacred-geoprism hero.jpg",
       "accent": "#9edbec",
       "features": [
@@ -398,7 +434,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#09131a",
         "backgroundMid": "#17333f",
@@ -406,15 +442,15 @@
         "accent": "#9edbec",
         "accentStrong": "#d6f6ff",
         "glow": "#78d1e7",
-        "surface": "rgba(11, 30, 39, 0.76)",
+        "surface": "#0b1e27",
         "text": "#effcff",
         "headingColor": "#d2f3f7",
-        "mutedText": "rgba(216, 240, 244, 0.82)",
-        "borderColor": "rgba(143, 207, 220, 0.48)",
-        "panelBorder": "rgba(177, 225, 234, 0.38)",
-        "sparkle": "rgba(205, 249, 255, 0.92)",
-        "sparkleColor": "rgba(205, 249, 255, 0.92)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#d8f0f4",
+        "borderColor": "#8fcfdc",
+        "panelBorder": "#b1e1ea",
+        "sparkleColor": "#cdf9ff",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(205, 249, 255, 0.8)"
       }
     },
     {
@@ -422,7 +458,9 @@
       "name": "The Celestial Forge",
       "tagline": "Orbiting gold, star-cut rhythm, and sculpted radiance.",
       "description": "A radiant district shaped by cosmic proportion, measured orbit, and warm metal light.",
-      "lore": "The Celestial Forge follows constellations: rings of gold, star-cut planes, and circular structures that seem to hold motion after the hand releases them. It is ceremonial jewelry with an astronomical sense of scale.",
+      "lore": "The Celestial Forge follows the rhythm of distant constellations. Orbital lines and warm metal suggest motion held in place. Its forms bring the scale of the heavens close to the body. Each piece is a reminder that your own path deserves ceremony. Find a little radiance to carry into your next beginning.",
+      "extendedLore": "Old maps of the night mark no single destination. In the Forge, each orbit becomes a symbol of returning to your own center.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/sacred-geoprism hero.jpg",
       "accent": "#e8bd65",
       "features": [
@@ -432,7 +470,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#100d1c",
         "backgroundMid": "#30264d",
@@ -440,15 +478,15 @@
         "accent": "#e8bd65",
         "accentStrong": "#fff0ad",
         "glow": "#ffd978",
-        "surface": "rgba(29, 22, 48, 0.76)",
+        "surface": "#1d1630",
         "text": "#fffaf0",
         "headingColor": "#f8dca2",
-        "mutedText": "rgba(246, 232, 202, 0.82)",
-        "borderColor": "rgba(229, 188, 101, 0.52)",
-        "panelBorder": "rgba(255, 210, 120, 0.40)",
-        "sparkle": "rgba(255, 225, 145, 0.95)",
-        "sparkleColor": "rgba(255, 225, 145, 0.95)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#f6e8ca",
+        "borderColor": "#e5bc65",
+        "panelBorder": "#ffd278",
+        "sparkleColor": "#ffe191",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(255, 225, 145, 0.8)"
       }
     },
     {
@@ -456,7 +494,9 @@
       "name": "The Crimson Archive",
       "tagline": "Blood red lacquer, inherited symbols, and private history.",
       "description": "An intimate district preserving devotion through red stone, engraved metal, and heirloom memory.",
-      "lore": "The Crimson Archive gathers objects like witnesses. Deep red surfaces and close-set details turn inherited motifs into new heirlooms, designed to feel older than their making and intensely personal.",
+      "lore": "The Crimson Archive keeps the stories we carry closest. Deep red and engraved forms speak of devotion, memory, and return. Every detail is imagined as a witness to something worth preserving. These are heirloom-minded pieces made for personal meaning. Choose a symbol that lets your story remain visible.",
+      "extendedLore": "The Archive does not ask a memory to stay unchanged. It gives the past a place beside the stories still being written.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/cherry-heart-closeup.jpg",
       "accent": "#e78d96",
       "features": [
@@ -466,7 +506,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#18090d",
         "backgroundMid": "#4b171d",
@@ -474,15 +514,15 @@
         "accent": "#e78d96",
         "accentStrong": "#ffc1c8",
         "glow": "#ff9da8",
-        "surface": "rgba(52, 12, 18, 0.78)",
+        "surface": "#340c12",
         "text": "#fff3f4",
         "headingColor": "#ffd0d4",
-        "mutedText": "rgba(248, 218, 222, 0.84)",
-        "borderColor": "rgba(231, 141, 150, 0.52)",
-        "panelBorder": "rgba(255, 171, 180, 0.40)",
-        "sparkle": "rgba(255, 194, 198, 0.94)",
-        "sparkleColor": "rgba(255, 194, 198, 0.94)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#f8dade",
+        "borderColor": "#e78d96",
+        "panelBorder": "#ffabb4",
+        "sparkleColor": "#ffc2c6",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(255, 194, 198, 0.8)"
       }
     },
     {
@@ -490,7 +530,9 @@
       "name": "The Astral Coast",
       "tagline": "Salt light, tidal silver, and forms shaped by distance.",
       "description": "A weathered maritime district where moonlit metal meets fluid, horizon-wide movement.",
-      "lore": "The Astral Coast exists at the edge of land and sky. Tidal curves, pale silver, and blue-black reflections create jewelry that moves like weather, carrying the calm and immense pull of open water.",
+      "lore": "The Astral Coast lies where the horizon meets the tide. Pale metal and fluid lines echo water under changing skies. Its forms hold both the calm of distance and the pull of motion. Each piece offers a quiet reminder to make room for what comes next. Discover jewelry shaped for a spirit that moves freely.",
+      "extendedLore": "On this coast, every tide leaves a different trace. The horizon is less a boundary than an invitation to begin again.",
+      "signatureProductIds": [],
       "featuredImage": "assets/images/ember-coil hero.jpg",
       "accent": "#87cbd1",
       "features": [
@@ -500,7 +542,7 @@
       ],
       "products": [],
       "highlighted": false,
-      "active": false,
+      "active": true,
       "theme": {
         "backgroundStart": "#09141a",
         "backgroundMid": "#15373d",
@@ -508,15 +550,15 @@
         "accent": "#87cbd1",
         "accentStrong": "#c9f3f1",
         "glow": "#73c6cf",
-        "surface": "rgba(10, 31, 36, 0.78)",
+        "surface": "#0a1f24",
         "text": "#effbfb",
         "headingColor": "#c6eff0",
-        "mutedText": "rgba(211, 236, 236, 0.84)",
-        "borderColor": "rgba(135, 203, 209, 0.52)",
-        "panelBorder": "rgba(174, 225, 228, 0.40)",
-        "sparkle": "rgba(202, 247, 248, 0.94)",
-        "sparkleColor": "rgba(202, 247, 248, 0.94)",
-        "sparkleOpacity": 0.8
+        "mutedText": "#d3ecec",
+        "borderColor": "#87cbd1",
+        "panelBorder": "#aee1e4",
+        "sparkleColor": "#caf7f8",
+        "sparkleOpacity": 0.8,
+        "sparkle": "rgba(202, 247, 248, 0.8)"
       }
     }
   ],
@@ -586,6 +628,8 @@
     "featuredSeasonalDropMediaUrl": "",
     "featuredSeasonalDropMediaType": "video",
     "featuredSeasonalDropProductId": "",
+    "homeHeroImage": "assets/images/cherry-heart-hero.jpg",
+    "pageEdits": {},
     "homeIntroText": "Welcome to the collection.",
     "homeSubtitleText": "Jewelry forged for those who wear stories.",
     "homeAnnouncementEnabled": true,
@@ -618,8 +662,176 @@
     "sparkleOpacity": 1,
     "motionSpeed": 18,
     "showSparkles": true,
-    "brandName": "Bleedlight Sanctum"
+    "brandName": "Bleedlight Sanctum",
+    "headingFont": "\"Cinzel Decorative\", \"Cinzel\", Georgia, serif",
+    "bodyFont": "\"Manrope\", \"Segoe UI\", sans-serif",
+    "cardRadius": 20,
+    "navBackground": "rgba(47, 19, 13, 0.94)",
+    "navText": "#fff2d6",
+    "navBorder": "rgba(244, 215, 138, 0.38)",
+    "logoImage": "assets/logo.svg"
   },
-  "ownerPassword": "",
+  "siteContent": {
+    "nav": {
+      "metaTop": "Jewelry",
+      "metaBottom": "for the sacred"
+    },
+    "home": {
+      "heroTitle": "Bleedlight Sanctum",
+      "heroSubtitle": "Jewelry forged for those who wear stories.",
+      "enterButtonText": "Enter the Sanctum",
+      "sanctumHeading": "The Sanctum",
+      "sanctumIntro": "Welcome to the collection.",
+      "districtsHeading": "Districts of the Sanctum",
+      "districtsIntro": "Each zone carries its own mood, pace, and philosophy of devotion.",
+      "collectionsHeading": "Collections",
+      "collectionsIntro": "Discover pieces forged for those who wear stories.",
+      "collectionsCtaText": "Enter the Shop",
+      "circleHeading": "Enter the Circle",
+      "circleIntro": "Stay connected with the Sanctum, request bespoke talismans, and support the craft."
+    },
+    "shop": {
+      "pageEyebrow": "Curated Artifacts",
+      "pageTitle": "Shop",
+      "pageIntro": "Explore every collection grouped by the living district that forged it.",
+      "cartHeading": "Your Vessel",
+      "checkoutButtonText": "Continue to checkout",
+      "unassignedDistrictLabel": "Sanctum Archive"
+    },
+    "districtsPage": {
+      "pageEyebrow": "The Sanctum Map",
+      "pageTitle": "District Directory",
+      "pageIntro": "Enter a district to explore the mood, lore, and jewelry tied to that living storefront experience.",
+      "returnButtonText": "Return to Sanctum"
+    },
+    "care": {
+      "pageTitle": "Jewelry Care Guide",
+      "pageIntro": "Keep your sacred pieces radiant, protected, and ready for your next ritual.",
+      "cards": [
+        {
+          "title": "Daily wear",
+          "body": "Remove your jewelry before swimming, showering, or applying lotions, perfumes, and oils. Fragrance, sweat, and moisture can dull the finish over time."
+        },
+        {
+          "title": "Storage",
+          "body": "Keep each piece in a dry, soft pouch or jewelry box away from direct sunlight and humidity. Storing pieces separately helps prevent scratches and tangling."
+        },
+        {
+          "title": "Cleaning",
+          "body": "Use a soft, lint-free cloth to gently polish your jewelry after wearing. For a deeper clean, use lukewarm water and a very mild soap, then dry completely before storing."
+        },
+        {
+          "title": "Gold vermeil & plated finishes",
+          "body": "These finishes are beautiful but more delicate than solid metal. Avoid harsh chemicals, abrasive cloths, and repeated contact with water or body products."
+        },
+        {
+          "title": "Metal care",
+          "body": "Silver and bronze alloys can naturally patina over time. If you love that aged look, let it develop naturally. If you prefer shine, polish gently with a soft cloth."
+        },
+        {
+          "title": "When in doubt",
+          "body": "Give each piece a quick wipe after wear and store it somewhere cool and dry. Thoughtful care keeps your sanctuary pieces glowing beautifully for years."
+        }
+      ]
+    },
+    "about": {
+      "pageTitle": "The Maker",
+      "intro": "Welcome to Bleedlight Sanctum! My name is Mye Bryant, and I am the creator behind this handcrafted jewelry collection. Each piece is designed with care and attention to detail, reflecting my passion for storytelling through wearable art.",
+      "aboutHeading": "About Me",
+      "aboutBody": "I have been creating jewelry for over 5 years, drawing inspiration from nature, mythology, personal transformations, and the stories that shape our lives. Each piece is crafted with special attention and charged with good intentions.",
+      "storyHeading": "Our Story",
+      "storyBody": "Bleedlight Sanctum was born out of a desire to create jewelry that goes beyond aesthetics, offering a deeper connection to the wearer. Most items are one of a kind and the community around them shapes the realm.",
+      "supportHeading": "How to Support",
+      "supportBody": "You can purchase collections directly from the Shop, commission a custom piece through Enter the Circle, share our work, or support the studio directly."
+    },
+    "contact": {
+      "pageTitle": "Enter the Circle",
+      "intro": "Have a special request, custom ritual jewelry idea, or bespoke sizing vision? Share your concept below — every message is delivered to our studio ledger and routed to bleedlightsanctum@gmail.com.",
+      "businessEmail": "bleedlightsanctum@gmail.com",
+      "formHeading": "Commission & Special Request",
+      "formIntro": "Tell us the story, metal, district mood, or talisman you want forged.",
+      "submitLabel": "Send to the Sanctum",
+      "loreConfirmation": "The Sanctum has received your message. Your vision has been inscribed in our archive and dispatched to bleedlightsanctum@gmail.com — we will be in touch shortly.",
+      "socials": [
+        {
+          "id": "instagram",
+          "label": "Instagram",
+          "handle": "@bleedlight.sanctum",
+          "url": "https://www.instagram.com/bleedlight.sanctum/"
+        },
+        {
+          "id": "youtube",
+          "label": "YouTube",
+          "handle": "@bleedlightsanctum",
+          "url": "https://www.youtube.com/@bleedlightsanctum"
+        }
+      ],
+      "supportOptions": [
+        {
+          "id": "support-shop",
+          "title": "Collect from the Shop",
+          "description": "Acquire finished ritual artifacts directly from our living districts.",
+          "url": "shop.html",
+          "buttonText": "Browse the Shop"
+        },
+        {
+          "id": "support-cashapp",
+          "title": "Support via Cash App",
+          "description": "Send direct studio patronage or custom deposit tips to $Bleedlightsanctum.",
+          "url": "https://cash.app/$Bleedlightsanctum",
+          "buttonText": "Open Cash App"
+        },
+        {
+          "id": "support-venmo",
+          "title": "Support via Venmo",
+          "description": "Contribute toward raw metals, stones, and studio forging.",
+          "url": "https://venmo.com/",
+          "buttonText": "Open Venmo"
+        }
+      ]
+    },
+    "checkout": {
+      "pageTitle": "Checkout",
+      "summaryHeading": "Order summary",
+      "placeOrderText": "Place order",
+      "paymentOptions": [
+        {
+          "id": "credit-card",
+          "label": "Credit card",
+          "handle": "Card Checkout",
+          "url": "https://stripe.com",
+          "instructions": "Enter your card details or use the external checkout link to complete your ritual order.",
+          "enabled": true
+        },
+        {
+          "id": "cash-app",
+          "label": "Cash App",
+          "handle": "$Bleedlightsanctum",
+          "url": "https://cash.app/$Bleedlightsanctum",
+          "instructions": "Send the payment to $Bleedlightsanctum and include your order name or email in the note.",
+          "enabled": true
+        },
+        {
+          "id": "venmo",
+          "label": "Venmo",
+          "handle": "@BleedlightSanctum",
+          "url": "https://venmo.com/",
+          "instructions": "Tap Open Venmo to send your total and include your order email in the note.",
+          "enabled": true
+        },
+        {
+          "id": "bank-transfer",
+          "label": "Bank transfer",
+          "handle": "Direct Transfer",
+          "url": "mailto:bleedlightsanctum@gmail.com?subject=Bleedlight%20Sanctum%20Bank%20Transfer%20Order",
+          "instructions": "Submit your order and we will send invoice & transfer routing instructions to your email.",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  "requests": [],
+  "uploads": [],
+  "ownerPassword": "BleedlightSanctum27",
   "orders": []
 }
