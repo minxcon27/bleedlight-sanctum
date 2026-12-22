@@ -117,7 +117,7 @@
                 'Opaque contrasts and luminous transitions in motion',
                 'Experimental shapes with an unmistakably premium finish'
             ],
-            highlighted: false,
+            highlighted: true,
             active: true
         },
         {
@@ -151,7 +151,7 @@
                 'A warm, intimate mood with sculptural, wearable presence'
             ],
             highlighted: false,
-            active: true
+            active: false
         },
         {
             id: 'lucent-vault',
@@ -184,7 +184,7 @@
                 'Curated for collectors who appreciate formal precision'
             ],
             highlighted: false,
-            active: true
+            active: false
         },
         {
             id: 'nocturne-atelier',
@@ -202,7 +202,7 @@
                 panelBorder: 'rgba(220, 203, 169, 0.38)', sparkle: 'rgba(224, 235, 242, 0.92)'
             },
             features: ['Blackened and burnished finishes', 'Architectural midnight silhouettes', 'Stone and metal in controlled contrast'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         },
         {
             id: 'verdant-reliquary',
@@ -220,7 +220,7 @@
                 panelBorder: 'rgba(183, 205, 158, 0.38)', sparkle: 'rgba(205, 236, 181, 0.9)'
             },
             features: ['Organic, asymmetrical contours', 'Patina and botanical influence', 'Small-batch nature-inspired silhouettes'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         },
         {
             id: 'glasswork-crown',
@@ -238,7 +238,7 @@
                 panelBorder: 'rgba(177, 225, 234, 0.38)', sparkle: 'rgba(205, 249, 255, 0.92)'
             },
             features: ['Faceted and refractive forms', 'Clear, ice, and pale-metal finishes', 'Light-responsive statements'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         },
         {
             id: 'celestial-forge',
@@ -254,7 +254,7 @@
                 borderColor: 'rgba(229, 188, 101, 0.52)', panelBorder: 'rgba(255, 210, 120, 0.40)', sparkle: 'rgba(255, 225, 145, 0.95)', motionSpeed: 16, showSparkles: true
             },
             features: ['Celestial geometry and orbital silhouettes', 'Warm gold tones with star-bright highlights', 'Monumental forms balanced by intimate scale'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         },
         {
             id: 'crimson-archive',
@@ -270,7 +270,7 @@
                 borderColor: 'rgba(231, 141, 150, 0.52)', panelBorder: 'rgba(255, 171, 180, 0.40)', sparkle: 'rgba(255, 194, 198, 0.94)', motionSpeed: 14, showSparkles: true
             },
             features: ['Red enamel and jewel-tone accents', 'Archive-inspired symbols and engraving', 'Intimate heirloom scale and detail'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         },
         {
             id: 'astral-coast',
@@ -286,51 +286,9 @@
                 borderColor: 'rgba(135, 203, 209, 0.52)', panelBorder: 'rgba(174, 225, 228, 0.40)', sparkle: 'rgba(202, 247, 248, 0.94)', motionSpeed: 22, showSparkles: true
             },
             features: ['Tidal curves and horizon-inspired lines', 'Pale silver and cool blue reflections', 'Movement that feels calm, expansive, and atmospheric'],
-            highlighted: false, active: true
+            highlighted: false, active: false
         }
     ];
-
-    // Replace only the original built-in stories; never overwrite an owner's revisions.
-    const LEGACY_DISTRICT_LORE = Object.fromEntries(DEFAULT_DISTRICTS.map((district) => [district.id, district.lore]));
-    const DISTRICT_STORIES = {
-        'opaline-district': {
-            lore: 'Opaline is born where light fractures against shadow. Iridescence shifts with every movement, refusing a single definition. Sculptural lines turn uncertainty into presence. Each piece invites you to wear transformation rather than hide it. Discover jewelry made for an identity that glows on its own terms.',
-            extendedLore: 'In Opaline, no reflection is final. Its shifting surfaces honor the selves we become between one chapter and the next.'
-        },
-        'ember-quarter': {
-            lore: 'The Ember Quarter keeps the warmth that remains after the fire. Gold-toned forms rest close to the skin like a familiar promise. Here, devotion is found in the rituals repeated every day. Each piece gathers meaning as it moves through your life. Find a keepsake made to stay close and be worn often.',
-            extendedLore: 'Ember treasures the quiet kind of fire: the spark carried forward, shared with another, and tended in ordinary moments.'
-        },
-        'lucent-vault': {
-            lore: 'In the Lucent Vault, precision is an act of devotion. Clean geometry gives every line a purpose. Light settles into forms designed to hold their presence without excess. Ceremony becomes something you can carry into the everyday. Choose a piece that makes clarity feel powerful.',
-            extendedLore: 'The Vault preserves balance as its oldest ritual. Every measured edge suggests that intention can be both exacting and beautiful.'
-        },
-        'nocturne-atelier': {
-            lore: 'The Nocturne Atelier wakes when the rest of the Sanctum grows quiet. Darkened metal and sharp silhouettes hold the mystery of a private ritual. Each form feels uncovered rather than simply made. Shadow gives its details room to speak. Discover a statement for those who find beauty after dark.',
-            extendedLore: 'At the midnight workbench, silence becomes part of the craft. What emerges carries the confidence of an artifact with a story yet to be told.'
-        },
-        'verdant-reliquary': {
-            lore: 'The Verdant Reliquary keeps what the wild refuses to forget. Botanical contours and earthy patinas celebrate beauty in change. Here, symmetry gives way to growth and character. Each form carries the feeling of a secret garden made wearable. Find a piece for the part of you that is still becoming.',
-            extendedLore: 'The Reliquary treats every trace of growth as a record. Its imagined garden is never finished, and neither are the stories it shelters.'
-        },
-        'glasswork-crown': {
-            lore: 'The Glasswork Crown is built from light caught at an edge. Faceted forms turn a small movement into a new reflection. Precision lends structure to an almost weightless radiance. Every angle offers a different way to be seen. Explore pieces made to bring brilliance into focus.',
-            extendedLore: 'The Crown honors the fleeting instant when reflection becomes revelation. Its geometry holds that moment just long enough to make it yours.'
-        },
-        'celestial-forge': {
-            lore: 'The Celestial Forge follows the rhythm of distant constellations. Orbital lines and warm metal suggest motion held in place. Its forms bring the scale of the heavens close to the body. Each piece is a reminder that your own path deserves ceremony. Find a little radiance to carry into your next beginning.',
-            extendedLore: 'Old maps of the night mark no single destination. In the Forge, each orbit becomes a symbol of returning to your own center.'
-        },
-        'crimson-archive': {
-            lore: 'The Crimson Archive keeps the stories we carry closest. Deep red and engraved forms speak of devotion, memory, and return. Every detail is imagined as a witness to something worth preserving. These are heirloom-minded pieces made for personal meaning. Choose a symbol that lets your story remain visible.',
-            extendedLore: 'The Archive does not ask a memory to stay unchanged. It gives the past a place beside the stories still being written.'
-        },
-        'astral-coast': {
-            lore: 'The Astral Coast lies where the horizon meets the tide. Pale metal and fluid lines echo water under changing skies. Its forms hold both the calm of distance and the pull of motion. Each piece offers a quiet reminder to make room for what comes next. Discover jewelry shaped for a spirit that moves freely.',
-            extendedLore: 'On this coast, every tide leaves a different trace. The horizon is less a boundary than an invitation to begin again.'
-        }
-    };
-    DEFAULT_DISTRICTS.forEach((district) => Object.assign(district, DISTRICT_STORIES[district.id]));
 
     const DEFAULT_MATERIALS_LIBRARY = [
         {
@@ -400,7 +358,6 @@
         featuredSeasonalDropMediaUrl: '',
         featuredSeasonalDropMediaType: 'video',
         featuredSeasonalDropProductId: '',
-        homeHeroImage: 'assets/images/cherry-heart-hero.jpg',
         homeIntroText: 'Welcome to the collection.',
         homeSubtitleText: 'Jewelry forged for those who wear stories.',
         homeAnnouncementEnabled: true,
@@ -437,11 +394,7 @@
         brandName: 'Bleedlight Sanctum',
         headingFont: '"Cinzel Decorative", "Cinzel", Georgia, serif',
         bodyFont: '"Manrope", "Segoe UI", sans-serif',
-        cardRadius: 20,
-        navBackground: 'rgba(47, 19, 13, 0.94)',
-        navText: '#fff2d6',
-        navBorder: 'rgba(244, 215, 138, 0.38)',
-        logoImage: 'assets/logo.svg'
+        cardRadius: 20
     };
 
     const DEFAULT_SITE_CONTENT = {
@@ -610,8 +563,6 @@
     const THEME_KEY = 'bleedlight-sanctum-theme';
     const MEDIA_LIBRARY_KEY = 'bleedlight-media-library';
     const SITE_SETTINGS_KEY = 'bleedlight-site-settings';
-    const SITE_CONTENT_KEY = 'bleedlight-site-content';
-    const REQUESTS_KEY = 'bleedlight-custom-requests';
     const OWNER_PASSWORD_KEY = 'bleedlight-owner-password';
     const OWNER_PASSWORD = '';
 
@@ -770,11 +721,7 @@
             brandName: String(nextTheme.brandName || baseTheme.brandName),
             headingFont: String(nextTheme.headingFont || baseTheme.headingFont),
             bodyFont: String(nextTheme.bodyFont || baseTheme.bodyFont),
-            cardRadius: Number.isFinite(Number(nextTheme.cardRadius)) ? Math.max(4, Math.min(36, Number(nextTheme.cardRadius))) : baseTheme.cardRadius,
-            navBackground: String(nextTheme.navBackground || baseTheme.navBackground),
-            navText: String(nextTheme.navText || baseTheme.navText),
-            navBorder: String(nextTheme.navBorder || baseTheme.navBorder),
-            logoImage: String(nextTheme.logoImage || baseTheme.logoImage)
+            cardRadius: Number.isFinite(Number(nextTheme.cardRadius)) ? Math.max(4, Math.min(36, Number(nextTheme.cardRadius))) : baseTheme.cardRadius
         };
     }
 
@@ -813,11 +760,7 @@
             commissionEnabled: item && item.commissionEnabled !== false,
             archiveLabel: String(item && item.archiveLabel ? item.archiveLabel : 'Sanctum Archive'),
             districtId: String(item && item.districtId ? item.districtId : ''),
-            conceptNote: '',
-            category: String(item && item.category ? item.category : 'Other').trim() || 'Other',
-            standalone: Boolean(item && item.standalone),
-            onSale: Boolean(item && item.onSale),
-            salePrice: Number(item && item.salePrice ? item.salePrice : 0)
+            conceptNote: ''
         };
     }
 
@@ -832,28 +775,6 @@
             images: normaliseImageList(collection && collection.images).length ? normaliseImageList(collection && collection.images) : (items.length ? [items[0].image || 'assets/images/cherry-heart-hero.jpg'] : ['assets/images/cherry-heart-hero.jpg']),
             items: items.map((item, itemIndex) => normaliseItem(item, itemIndex))
         };
-    }
-
-    const normaliseCatalog = function normaliseCatalogItems(items) {
-        if (!Array.isArray(items)) {
-            return getDefaultCatalog();
-        }
-        return items.map((item, index) => normaliseItem(item, index));
-    };
-
-    function normaliseCollections(collections) {
-        if (!Array.isArray(collections) || !collections.length) {
-            return getDefaultCollections();
-        }
-        return collections.map(normaliseCollection);
-    }
-
-    function flattenCollectionItems(collections) {
-        const collectionList = Array.isArray(collections) ? collections : getDefaultCollections();
-        return collectionList.reduce((allItems, collection) => {
-            const list = Array.isArray(collection && collection.items) ? collection.items : [];
-            return allItems.concat(list.map((item) => normaliseItem(item, allItems.length)));
-        }, []);
     }
 
     function normaliseDistrict(district, index = 0) {
@@ -877,11 +798,7 @@
             name: String(source.name || `District ${index + 1}`).trim() || `District ${index + 1}`,
             tagline: String(source.tagline || 'A living sanctuary of craft').trim() || 'A living sanctuary of craft',
             description: String(source.description || 'A curated district experience for the Sanctum.').trim() || 'A curated district experience for the Sanctum.',
-            lore: String(LEGACY_DISTRICT_LORE[source.id] && source.lore === LEGACY_DISTRICT_LORE[source.id]
-                ? DISTRICT_STORIES[source.id].lore
-                : source.lore || source.copy || source.story || '').trim(),
-            extendedLore: String(source.extendedLore !== undefined ? source.extendedLore : (DISTRICT_STORIES[source.id]?.extendedLore || '')).trim(),
-            signatureProductIds: Array.isArray(source.signatureProductIds) ? source.signatureProductIds.map((id) => String(id)).filter(Boolean) : [],
+            lore: String(source.lore || source.copy || source.story || '').trim(),
             featuredImage: String(source.featuredImage || source.image || 'assets/images/cherry-heart-hero.jpg').trim() || 'assets/images/cherry-heart-hero.jpg',
             accent: String(source.accent || '#d9a63a').trim() || '#d9a63a',
             features: featureList.slice(0, 6),
@@ -967,8 +884,32 @@
         };
     }
 
+    function normaliseCollections(collections) {
+        if (!Array.isArray(collections) || !collections.length) {
+            return getDefaultCollections();
+        }
+
+        return collections.map(normaliseCollection);
+    }
+
+    function normaliseCatalog(items) {
+        if (!Array.isArray(items)) {
+            return getDefaultCatalog();
+        }
+
+        return items.map(normaliseItem);
+    }
+
+    function flattenCollectionItems(collections) {
+        const collectionList = Array.isArray(collections) ? collections : getDefaultCollections();
+        return collectionList.reduce((allItems, collection) => {
+            const list = Array.isArray(collection && collection.items) ? collection.items : [];
+            return allItems.concat(list.map((item) => normaliseItem(item, allItems.length)));
+        }, []);
+    }
+
     function getDefaultSiteContent() {
-        return JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+        return normaliseSiteContent(DEFAULT_SITE_CONTENT);
     }
 
     function getSiteContent() {
@@ -978,17 +919,15 @@
 
         const saved = global.localStorage.getItem(SITE_CONTENT_KEY);
         if (!saved) {
-            const defaultContent = getDefaultSiteContent();
-            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(defaultContent));
-            return defaultContent;
+            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(getDefaultSiteContent()));
+            return getDefaultSiteContent();
         }
 
         try {
             return normaliseSiteContent(JSON.parse(saved));
         } catch (error) {
-            const defaultContent = getDefaultSiteContent();
-            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(defaultContent));
-            return defaultContent;
+            global.localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(getDefaultSiteContent()));
+            return getDefaultSiteContent();
         }
     }
 
@@ -1187,20 +1126,6 @@
             featuredSeasonalDropMediaUrl: String(source.featuredSeasonalDropMediaUrl || defaults.featuredSeasonalDropMediaUrl),
             featuredSeasonalDropMediaType: mediaType === 'audio' ? 'audio' : (mediaType === 'youtube' ? 'youtube' : 'video'),
             featuredSeasonalDropProductId: String(source.featuredSeasonalDropProductId || defaults.featuredSeasonalDropProductId),
-            homeHeroImage: String(source.homeHeroImage || defaults.homeHeroImage),
-            pageEdits: Object.fromEntries(Object.entries(source.pageEdits && typeof source.pageEdits === 'object' ? source.pageEdits : {}).map(([page, entries]) => [
-                String(page).slice(0, 80),
-                Object.fromEntries(Object.entries(entries && typeof entries === 'object' ? entries : {}).map(([selector, edit]) => [
-                    String(selector).slice(0, 500),
-                    {
-                        text: edit && edit.text !== undefined ? String(edit.text).slice(0, 2000) : undefined,
-                        href: edit && edit.href !== undefined ? String(edit.href).slice(0, 1000) : undefined,
-                        src: edit && edit.src !== undefined ? String(edit.src).slice(0, 12 * 1024 * 1024) : undefined,
-                        alt: edit && edit.alt !== undefined ? String(edit.alt).slice(0, 500) : undefined,
-                        placeholder: edit && edit.placeholder !== undefined ? String(edit.placeholder).slice(0, 500) : undefined
-                    }
-                ]))
-            ])),
             homeIntroText: String(source.homeIntroText || defaults.homeIntroText),
             homeSubtitleText: String(source.homeSubtitleText || defaults.homeSubtitleText),
             homeAnnouncementEnabled: source.homeAnnouncementEnabled !== undefined ? Boolean(source.homeAnnouncementEnabled) : Boolean(defaults.homeAnnouncementEnabled),
@@ -1240,43 +1165,21 @@
             return getDefaultDistricts();
         }
 
-        const key = DISTRICT_KEY;
-        const migrationKey = 'bleedlight-district-visibility-20261221';
+        const key = 'bleedlight-sanctum-districts';
         const saved = global.localStorage.getItem(key);
         if (!saved) {
             global.localStorage.setItem(key, JSON.stringify(getDefaultDistricts()));
-            global.localStorage.setItem(migrationKey, 'done');
             return getDefaultDistricts();
         }
 
         try {
             const parsed = JSON.parse(saved);
             if (!Array.isArray(parsed) || !parsed.length) {
-                global.localStorage.setItem(migrationKey, 'done');
                 return getDefaultDistricts();
-            }
-            if (!global.localStorage.getItem(migrationKey)) {
-                // Update only the original built-in visibility pattern, preserving customized settings.
-                const originalDefaults = DEFAULT_DISTRICTS.every((district) => {
-                    const savedDistrict = parsed.find((entry) => entry && entry.id === district.id);
-                    const wasOpaline = district.id === 'opaline-district';
-                    return savedDistrict && savedDistrict.active === wasOpaline && savedDistrict.highlighted === wasOpaline;
-                });
-                if (originalDefaults) {
-                    parsed.forEach((district) => {
-                        if (district && DEFAULT_DISTRICTS.some((entry) => entry.id === district.id)) {
-                            district.active = true;
-                            if (district.id === 'opaline-district') district.highlighted = false;
-                        }
-                    });
-                    global.localStorage.setItem(key, JSON.stringify(parsed));
-                }
-                global.localStorage.setItem(migrationKey, 'done');
             }
             return parsed.map((district, index) => normaliseDistrict(district, index));
         } catch (error) {
             global.localStorage.setItem(key, JSON.stringify(getDefaultDistricts()));
-            global.localStorage.setItem(migrationKey, 'done');
             return getDefaultDistricts();
         }
     }
@@ -1291,7 +1194,6 @@
             ? districts.map((district, index) => normaliseDistrict(district, index))
             : getDefaultDistricts();
         global.localStorage.setItem(key, JSON.stringify(normalised));
-        global.localStorage.setItem('bleedlight-district-visibility-20261221', 'done');
         if (typeof global.fetch === 'function' && typeof window !== 'undefined') {
             try {
                 const response = await global.fetch('/api/districts', {
@@ -1686,8 +1588,6 @@
         THEME_KEY,
         MEDIA_LIBRARY_KEY,
         SITE_SETTINGS_KEY,
-        SITE_CONTENT_KEY,
-        REQUESTS_KEY,
         OWNER_PASSWORD_KEY,
         OWNER_PASSWORD,
         DEFAULT_ITEMS,
@@ -1714,7 +1614,6 @@
         normaliseMediaAsset,
         normaliseMediaLibrary,
         normaliseSiteSettings,
-        normaliseSiteContent,
         flattenCollectionItems,
         getDefaultCatalog,
         getDefaultCollections,
@@ -1724,7 +1623,6 @@
         getDefaultBusinessVideos,
         getDefaultMediaLibrary,
         getDefaultSiteSettings,
-        getDefaultSiteContent,
         getDefaultTheme,
         getCollections,
         getDistricts,
@@ -1745,13 +1643,6 @@
         saveMediaLibrary,
         getSiteSettings,
         saveSiteSettings,
-        getSiteContent,
-        saveSiteContent,
-        getRequests,
-        saveRequests,
-        addRequest,
-        getUploads,
-        addUpload,
         getOwnerPassword,
         setOwnerPassword
     };

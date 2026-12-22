@@ -10,7 +10,6 @@ const {
   getDefaultMediaLibrary,
   getDefaultSiteSettings,
   getDefaultTheme,
-  getDefaultSiteContent,
   normaliseCatalog,
   normaliseCollections,
   normaliseDistrict,
@@ -19,7 +18,6 @@ const {
   normaliseMediaLibrary,
   normaliseSiteSettings,
   normaliseTheme,
-  normaliseSiteContent,
   normaliseMaterialList
 } = require('../site-data.js');
 
@@ -58,11 +56,8 @@ const defaultStore = {
   businessVideos: getDefaultBusinessVideos(),
   mediaLibrary: getDefaultMediaLibrary(),
   siteSettings: getDefaultSiteSettings(),
-  siteContent: getDefaultSiteContent(),
   theme: getDefaultTheme(),
   ownerPassword: '',
-  requests: [],
-  uploads: [],
   orders: []
 };
 
@@ -99,21 +94,8 @@ function normaliseStore(store) {
   const businessVideos = normaliseVideoLibrary(Array.isArray(incoming.businessVideos) ? incoming.businessVideos : defaultStore.businessVideos, defaultStore.businessVideos);
   const mediaLibrary = normaliseMediaLibrary(Array.isArray(incoming.mediaLibrary) ? incoming.mediaLibrary : defaultStore.mediaLibrary);
   const siteSettings = normaliseSiteSettings(incoming.siteSettings || defaultStore.siteSettings);
-  const siteContent = normaliseSiteContent(incoming.siteContent || defaultStore.siteContent);
   const theme = normaliseTheme(incoming.theme || defaultStore.theme);
   const ownerPassword = String(incoming.ownerPassword || defaultStore.ownerPassword || '').trim();
-  const requests = Array.isArray(incoming.requests) ? incoming.requests.map((request, index) => normaliseRequest(request, index)) : [];
-  const uploads = Array.isArray(incoming.uploads) ? incoming.uploads.map((upload, index) => {
-    const source = upload && typeof upload === 'object' ? upload : {};
-    return {
-      id: String(source.id || `upload-${Date.now()}-${index}`),
-      name: String(source.name || 'Untitled upload'),
-      type: String(source.type || 'image'),
-      url: String(source.url || ''),
-      dataUrl: String(source.dataUrl || ''),
-      createdAt: String(source.createdAt || new Date().toISOString())
-    };
-  }) : [];
   const orders = Array.isArray(incoming.orders) ? incoming.orders.map((order, index) => normaliseOrder(order, index)) : [];
 
   return {
